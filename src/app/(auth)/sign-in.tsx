@@ -1,118 +1,154 @@
-import { useCallback, useState } from "react";
-import { Link, useRouter } from "expo-router";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  TextInput,
-  View
-} from "react-native";
-import { useAuth, useSignIn } from "@clerk/expo";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+
+import useAuthSocialAuth from "@/hooks/useAuthSocialAuth";
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function SignInScreen() {
-  const { signIn } = useSignIn();
-  const { isLoaded } = useAuth();
-  const router = useRouter();
+  const { handleSocialAuth, loadingStrategy } = useAuthSocialAuth();
 
-  const [emailAddress, setEmailAddress] = useState("");
-  const [password, setPassword] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
+  const isGoogleClicked = loadingStrategy === "oauth_google";
+  const isAppleClicked = loadingStrategy === "oauth_apple";
+  const isGithubClicked = loadingStrategy === "oauth_github";
 
-  const onSignInPress = useCallback(async () => {
-    if (!isLoaded || !signIn) return;
-
-    setIsLoading(true);
-    setError("");
-
-    try {
-      const result = await signIn.create({
-        identifier: emailAddress,
-        password
-      });
-
-      if (result.error) {
-        setError(result.error.message || "Sign in failed. Please try again.");
-        return;
-      }
-
-      // Sign in successful, the auth state will update automatically
-      router.replace("/(home)");
-    } catch (err: any) {
-      const message = err?.errors?.[0]?.longMessage || err?.message || "Sign in failed. Please try again.";
-      setError(message);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [isLoaded, signIn, router, emailAddress, password]);
-
-  if (!isLoaded) {
-    return (
-      <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  const isLoading = isGoogleClicked || isAppleClicked || isGithubClicked;
 
   return (
-    <View className="flex-1 bg-white p-6 justify-center">
-      <Text className="text-3xl font-bold text-gray-900 mb-8">
-        Sign in
-      </Text>
+    <View className="flex-1 bg-primary">
+      <SafeAreaView className="flex-1" edges={["top"]}>
+        {/* Header with floating elements */}
+        <View className="h-48 items-center justify-center px-6">
+          {/* Decorative circles */}
+          <View className="absolute -right-8 top-4 h-32 w-32 rounded-full bg-white/10" />
+          <View className="absolute right-16 top-28 h-16 w-16 rounded-full bg-white/15" />
 
-      {error ? (
-        <Text className="text-red-500 mb-4">{error}</Text>
-      ) : null}
+          {/* Hero image */}
+          <View className="rounded-2xl bg-white/10 p-2">
+            <Image
+              source={require("@/assets/images/auth.png")}
+              style={{ width: 180, height: 130 }}
+              contentFit="contain"
+            />
+          </View>
+        </View>
 
-      <Text className="text-sm font-medium text-gray-700 mb-1">
-        Email address
-      </Text>
-      <TextInput
-        className="border border-gray-300 rounded-lg px-4 py-3 text-base bg-gray-50 mb-4"
-        autoCapitalize="none"
-        value={emailAddress}
-        placeholder="Enter email"
-        placeholderTextColor="#9CA3AF"
-        onChangeText={setEmailAddress}
-        keyboardType="email-address"
-        autoComplete="email"
-      />
+        {/* White card */}
+        <View className="flex-1 rounded-t-[40px] bg-card px-6 pt-8">
+          {/* Heading */}
+          <Text className="text-center text-3xl font-bold uppercase tracking-wide text-card-foreground">
+            Welcome Back
+          </Text>
 
-      <Text className="text-sm font-medium text-gray-700 mb-1">
-        Password
-      </Text>
-      <TextInput
-        className="border border-gray-300 rounded-lg px-4 py-3 text-base bg-gray-50 mb-6"
-        value={password}
-        placeholder="Enter password"
-        placeholderTextColor="#9CA3AF"
-        secureTextEntry
-        onChangeText={setPassword}
-        autoComplete="password"
-      />
+          <Text className="mt-2 text-center text-base text-muted-foreground">
+            Sign in to continue your shopping journey
+          </Text>
 
-      <Pressable
-        className={`bg-blue-600 py-3 rounded-lg items-center ${
-          (!emailAddress || !password || isLoading) ? "opacity-50" : ""
-        }`}
-        onPress={onSignInPress}
-        disabled={!emailAddress || !password || isLoading}
-      >
-        {isLoading ? (
-          <ActivityIndicator color="#fff" />
-        ) : (
-          <Text className="text-white font-semibold text-base">Sign in</Text>
-        )}
-      </Pressable>
+          {/* Features */}
+          <View className="mt-8 gap-4">
+            <View className="flex-row items-center rounded-2xl bg-secondary/50 px-4 py-3">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                <Ionicons name="list-outline" size={20} color="#22c55e" />
+              </View>
+              <View className="ml-3 flex-1">
+                <Text className="text-sm font-semibold text-card-foreground">
+                  Smart Shopping Lists
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  Organize and plan your groceries
+                </Text>
+              </View>
+            </View>
 
-      <View className="flex-row items-center justify-center mt-6">
-        <Text className="text-gray-600">Don't have an account? </Text>
-        <Link href="/(auth)/sign-up" asChild>
-          <Pressable>
-            <Text className="text-blue-600 font-semibold">Sign up</Text>
-          </Pressable>
-        </Link>
-      </View>
+            <View className="flex-row items-center rounded-2xl bg-secondary/50 px-4 py-3">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                <Ionicons name="pricetag-outline" size={20} color="#22c55e" />
+              </View>
+              <View className="ml-3 flex-1">
+                <Text className="text-sm font-semibold text-card-foreground">Best Deals</Text>
+                <Text className="text-xs text-muted-foreground">
+                  Find discounts at nearby stores
+                </Text>
+              </View>
+            </View>
+
+            <View className="flex-row items-center rounded-2xl bg-secondary/50 px-4 py-3">
+              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                <Ionicons name="share-social-outline" size={20} color="#22c55e" />
+              </View>
+              <View className="ml-3 flex-1">
+                <Text className="text-sm font-semibold text-card-foreground">
+                  Share with Family
+                </Text>
+                <Text className="text-xs text-muted-foreground">
+                  Collaborate on lists in real-time
+                </Text>
+              </View>
+            </View>
+          </View>
+
+          {/* Spacer */}
+          <View className="flex-1" />
+
+          {/* Social login section */}
+          <View className="items-center">
+            <Text className="mb-4 text-sm text-muted-foreground">Sign in using</Text>
+
+            <View className="flex-row items-center gap-5">
+              {/* Google */}
+              <Pressable
+                className={`h-14 w-14 items-center justify-center rounded-full border border-border bg-card active:bg-secondary ${isLoading ? "opacity-50" : ""}`}
+                onPress={() => handleSocialAuth("oauth_google")}
+                disabled={isLoading}>
+                {isGoogleClicked ? (
+                  <ActivityIndicator size="small" color="#666" />
+                ) : (
+                  <Image
+                    source={require("@/assets/images/google.png")}
+                    style={{ width: 24, height: 24 }}
+                    contentFit="contain"
+                  />
+                )}
+              </Pressable>
+
+              {/* Apple */}
+              <Pressable
+                className={`h-14 w-14 items-center justify-center rounded-full bg-foreground active:opacity-90 ${isLoading ? "opacity-50" : ""}`}
+                onPress={() => handleSocialAuth("oauth_apple")}
+                disabled={isLoading}>
+                {isAppleClicked ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Ionicons name="logo-apple" size={26} color="white" />
+                )}
+              </Pressable>
+
+              {/* GitHub */}
+              <Pressable
+                className={`h-14 w-14 items-center justify-center rounded-full border border-border bg-card active:bg-secondary ${isLoading ? "opacity-50" : ""}`}
+                onPress={() => handleSocialAuth("oauth_github")}
+                disabled={isLoading}>
+                {isGithubClicked ? (
+                  <ActivityIndicator size="small" color="#666" />
+                ) : (
+                  <Image
+                    source={require("@/assets/images/github.png")}
+                    style={{ width: 24, height: 24 }}
+                    contentFit="contain"
+                  />
+                )}
+              </Pressable>
+            </View>
+          </View>
+
+          {/* Terms */}
+          <Text className="mb-6 mt-6 text-center text-xs leading-5 text-muted-foreground">
+            By continuing, you agree to our{" "}
+            <Text className="font-medium text-primary">Terms of Service</Text> and{" "}
+            <Text className="font-medium text-primary">Privacy Policy</Text>
+          </Text>
+        </View>
+      </SafeAreaView>
     </View>
   );
 }
