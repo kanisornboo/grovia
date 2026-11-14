@@ -1,17 +1,21 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Redirect } from "expo-router";
+import { useAuth } from "@clerk/expo";
+import { ActivityIndicator, View } from "react-native";
 
 export default function Index() {
-  return (
-    <View style={styles.container}>
-      <Text>Hello!!!!</Text>
-    </View>
-  );
-}
+  const { isSignedIn, isLoaded } = useAuth();
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center"
+  if (!isLoaded) {
+    return (
+      <View className="flex-1 items-center justify-center bg-white">
+        <ActivityIndicator size="large" />
+      </View>
+    );
   }
-});
+
+  if (isSignedIn) {
+    return <Redirect href="/(home)" />;
+  }
+
+  return <Redirect href="/(auth)/sign-in" />;
+}
