@@ -6,6 +6,7 @@
     "@clerk/expo": "^4.16.1",
     "@clerk/expo-native-components": "^0.4.5",
     "@expo/ui": "~58.0.18",
+    "@react-navigation/native": "^7.5.1",
     "expo": "~58.0.11",
     "expo-constants": "~58.0.12",
     "expo-device": "~58.0.5",
