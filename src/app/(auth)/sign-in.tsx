@@ -1,9 +1,9 @@
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import useAuthSocialAuth from "@/hooks/useAuthSocialAuth";
-import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
+import { Ionicons } from "@expo/vector-icons";
 import { SafeAreaView } from "react-native-safe-area-context";
+import useAuthSocialAuth from "@/hooks/useAuthSocialAuth";
 
 export default function SignInScreen() {
   const { handleSocialAuth, loadingStrategy } = useAuthSocialAuth();
@@ -19,12 +19,22 @@ export default function SignInScreen() {
       <SafeAreaView className="flex-1" edges={["top"]}>
         {/* Header with floating elements */}
         <View className="h-48 items-center justify-center px-6">
-          {/* Decorative circles */}
-          <View className="absolute -right-8 top-4 h-32 w-32 rounded-full bg-white/10" />
-          <View className="absolute right-16 top-28 h-16 w-16 rounded-full bg-white/15" />
+          {/* Decorative circles - layered with varying opacity for depth */}
+          {/* Large background circles */}
+          <View className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-white/5" />
+          <View className="absolute -right-20 -top-8 h-56 w-56 rounded-full bg-white/5" />
+
+          {/* Medium accent circles */}
+          <View className="absolute -right-6 top-8 h-28 w-28 rounded-full bg-white/10" />
+          <View className="absolute left-8 top-2 h-24 w-24 rounded-full bg-white/8" />
+
+          {/* Small highlight circles */}
+          <View className="absolute right-20 top-32 h-12 w-12 rounded-full bg-white/15" />
+          <View className="absolute left-24 top-36 h-8 w-8 rounded-full bg-white/12" />
+          <View className="absolute right-1/3 top-6 h-6 w-6 rounded-full bg-white/20" />
 
           {/* Hero image */}
-          <View className="rounded-2xl bg-white/10 p-2">
+          <View className="rounded-full bg-white/10 p-2">
             <Image
               source={require("@/assets/images/auth.png")}
               style={{ width: 180, height: 130 }}
@@ -37,7 +47,7 @@ export default function SignInScreen() {
         <View className="flex-1 rounded-t-[40px] bg-card px-6 pt-8">
           {/* Heading */}
           <Text className="text-center text-3xl font-bold uppercase tracking-wide text-card-foreground">
-            Welcome Back
+            Experience Groceries
           </Text>
 
           <Text className="mt-2 text-center text-base text-muted-foreground">
@@ -139,6 +149,18 @@ export default function SignInScreen() {
                 )}
               </Pressable>
             </View>
+            {/* Create a Free account or Sign in with social login button. this is CTA button */}
+            <Pressable
+              className={`h-14 w-full items-center justify-center rounded-full bg-primary active:opacity-90 mt-12 ${isLoading ? "opacity-50" : ""}`}
+
+              onPress={() => {
+                // Handle create a free account action
+              }}
+              disabled={isLoading}>
+              <Text className="text-center text-secondary font-medium">
+                {isLoading ? "Creating Account..." : "Create a Free Account"}
+              </Text>
+            </Pressable>
           </View>
 
           {/* Terms */}

@@ -1,11 +1,8 @@
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { useCallback, useState } from "react";
-import {
-  ActivityIndicator,
-  Pressable,
-  Text,
-  View
-} from "react-native";
 import { useClerk, useUser } from "@clerk/expo";
+
+import { UserButton } from "@clerk/expo/native";
 
 export default function HomeScreen() {
   const { user } = useUser();
@@ -25,9 +22,7 @@ export default function HomeScreen() {
 
   return (
     <View className="flex-1 bg-white items-center justify-center p-6">
-      <Text className="text-3xl font-bold text-gray-900 mb-2">
-        Welcome!
-      </Text>
+      <Text className="text-3xl font-bold text-gray-900 mb-2">Welcome!</Text>
 
       <Text className="text-gray-600 mb-8 text-center">
         You're signed in as{"\n"}
@@ -39,14 +34,17 @@ export default function HomeScreen() {
       <Pressable
         className={`bg-red-500 px-8 py-3 rounded-lg ${isLoading ? "opacity-50" : ""}`}
         onPress={handleSignOut}
-        disabled={isLoading}
-      >
+        disabled={isLoading}>
         {isLoading ? (
           <ActivityIndicator color="#fff" />
         ) : (
           <Text className="text-white font-semibold text-base">Sign out</Text>
         )}
       </Pressable>
+
+      <View>
+        <UserButton />
+      </View>
     </View>
   );
 }
