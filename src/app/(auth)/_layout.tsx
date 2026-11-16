@@ -1,6 +1,7 @@
-import { Redirect, Stack } from "expo-router";
-import { useAuth } from "@clerk/expo";
 import { ActivityIndicator, View } from "react-native";
+import { Redirect, Stack } from "expo-router";
+
+import { useAuth } from "@clerk/expo";
 
 export default function AuthRoutesLayout() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -14,7 +15,7 @@ export default function AuthRoutesLayout() {
   }
 
   if (isSignedIn) {
-    return <Redirect href="/(home)" />;
+    return <Redirect href="/(tabs)" />;
   }
 
   return <Stack screenOptions={{ headerShown: false }} />;

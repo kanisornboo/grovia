@@ -1,6 +1,7 @@
+import { ActivityIndicator, View } from "react-native";
+
 import { Redirect } from "expo-router";
 import { useAuth } from "@clerk/expo";
-import { ActivityIndicator, View } from "react-native";
 
 export default function Index() {
   const { isSignedIn, isLoaded } = useAuth();
@@ -14,7 +15,7 @@ export default function Index() {
   }
 
   if (isSignedIn) {
-    return <Redirect href="/(home)" />;
+    return <Redirect href="/(tabs)" />;
   }
 
   return <Redirect href="/(auth)/sign-in" />;
