@@ -1,7 +1,7 @@
 import {
   deleteGroceryItem,
   setGroceryItemPurchased,
-  updateGroceryItemQuantity
+  setGroceryItemQuantity
 } from "@/lib/server/db/db-actions";
 
 /**
@@ -40,7 +40,7 @@ export async function PATCH(request: Request, { id }: { id: string }) {
     // Update the item based on the request body
     // e.g { "quantity": 5 } or { "purchased": true }
     const item = body.quantity
-      ? await updateGroceryItemQuantity(id, body.quantity)
+      ? await setGroceryItemQuantity(id, body.quantity)
       : await setGroceryItemPurchased(id, body.purchased ?? true);
 
     // If the item was not found, return a 404 response
