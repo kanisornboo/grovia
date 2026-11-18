@@ -4,12 +4,16 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { Redirect } from "expo-router";
 import { useAuth } from "@clerk/expo";
 import { useColorScheme } from "nativewind";
+import { useEffect } from "react";
+import { useGroceryStore } from "../../store/grocery-store";
 
 export default function TabsLayout() {
   const { isSignedIn, isLoaded } = useAuth();
   const { colorScheme } = useColorScheme();
   const isDarkMode = colorScheme === "dark";
   const tabTintColor = isDarkMode ? "#ffffff" : "#000000";
+
+  const { loadItems, items } = useGroceryStore();
 
   if (!isLoaded) {
     return (
@@ -22,6 +26,12 @@ export default function TabsLayout() {
   if (!isSignedIn) {
     return <Redirect href="/(auth)/sign-in" />;
   }
+
+  useEffect(() => {
+    loadItems();
+  }, []);
+
+  console.log({ items });
 
   return (
     <NativeTabs tintColor={tabTintColor}>
