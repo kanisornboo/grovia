@@ -1,7 +1,6 @@
 import { GroceryItem, useGroceryStore } from "@/store/grocery-store";
 import { Pressable, Text, View } from "react-native";
 
-import Ionicons from "@expo/vector-icons/Ionicons";
 import CategoryBadge from "./CategoryBadge";
 import PriorityIndicator from "./PriorityIndicator";
 import QuantityControls from "./QuantityControls";
@@ -24,19 +23,8 @@ export const priorityConfig = {
   }
 };
 
-export const categoryIcons: Record<string, keyof typeof Ionicons.glyphMap> = {
-  Produce: "leaf-outline",
-  Dairy: "water-outline",
-  Bakery: "cafe-outline",
-  Pantry: "cube-outline",
-  Snacks: "fast-food-outline"
-};
-
 const PendingItemCard = ({ item }: { item: GroceryItem }) => {
-  const { removeItem, togglePurchased, updateQuantity } = useGroceryStore();
-  const priority = priorityConfig[item.priority];
-
-  const categoryIcon = categoryIcons[item.category] || "pricetag-outline";
+  const { togglePurchased } = useGroceryStore();
 
   return (
     <View className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -59,7 +47,7 @@ const PendingItemCard = ({ item }: { item: GroceryItem }) => {
           </View>
 
           {/* Category Badge */}
-          <CategoryBadge categoryIcon={categoryIcon} item={item} />
+          <CategoryBadge category={item.category} item={item} />
         </View>
       </View>
 
