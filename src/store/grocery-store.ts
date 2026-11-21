@@ -32,7 +32,7 @@ type GroceryStoreState = {
   isLoading: boolean;
   error: string | null;
   loadItems: () => Promise<void>;
-  addItems: (input: any) => Promise<GroceryItem | void>;
+  addItems: (input: CreateItemInput) => Promise<GroceryItem | void>;
   updateQuantity: (id: string, quantity: number) => void;
   togglePurchased: (id: string) => void;
   removeItem: (id: string) => void;
@@ -90,7 +90,7 @@ export const useGroceryStore = create<GroceryStoreState>((set, get) => ({
       set({ isLoading: false });
     }
   },
-  updateQuantity: async (id, quantity) => {
+  updateQuantity: async (id: string, quantity: number) => {
     // we'r setting max to 1 to ensure quantity is never less than 1
     const nextQuantity = Math.max(1, quantity);
     set({ error: null });
@@ -115,7 +115,7 @@ export const useGroceryStore = create<GroceryStoreState>((set, get) => ({
       set({ error: (error as Error).message });
     }
   },
-  togglePurchased: async (id) => {
+  togglePurchased: async (id: string) => {
     // Find the current item in the state by its ID
     // If the item doesn't exist, exit early
     // using get() to check the current state. get() method is provided by the store to access the current state outside of the set function. it comes from the zustand store API.
@@ -148,7 +148,7 @@ export const useGroceryStore = create<GroceryStoreState>((set, get) => ({
       )
     });
   },
-  removeItem: async (id) => {
+  removeItem: async (id: string) => {
     set({ error: null });
     try {
       const res = await fetch(`/api/items/${id}`, {

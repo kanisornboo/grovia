@@ -4,9 +4,18 @@ import { useGroceryStore } from "@/store/grocery-store";
 
 const ListHeroCard = () => {
   const { items } = useGroceryStore();
+
+  // Calculate the number of completed items
   const completedCount = items.filter((item) => item.purchased).length;
+
+  // Calculate the number of remaining items
+  // how does it work? It subtracts the number of completed items from the total number of items to get the remaining count.
   const remainingCount = items.length - completedCount;
+
+  // Calculate the number of pending items
   const pendingCount = remainingCount;
+
+  // Calculate the completion rate as a percentage of completed items
   const completionRate = items.length > 0 ? (completedCount / items.length) * 100 : 0; // Percentage of completed items
 
   return (
