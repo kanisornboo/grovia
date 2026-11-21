@@ -1,4 +1,4 @@
-import { FlatList, Text, View } from "react-native";
+import { FlatList, RefreshControl, Text, View } from "react-native";
 import { useClerk, useUser } from "@clerk/expo";
 
 import CompletedItemCard from "@/components/list/CompletedItemCard";
@@ -6,32 +6,23 @@ import ListHeroCard from "@/components/list/ListHeroCard";
 import PendingItemCard from "@/components/list/PendingItemCard";
 import TabScreenBackground from "../../components/TabScreenBackground";
 import { useGroceryStore } from "@/store/grocery-store";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 export default function ListScreen() {
-  const { items } = useGroceryStore();
+  const { items, loadItems } = useGroceryStore();
 
   // Filter out any undefined items and get pending items
   const pendingItems = (items ?? []).filter((item) => item && !item.purchased);
 
   const { user } = useUser();
   const { signOut } = useClerk();
-  const [isLoading, setIsLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  // const handleSignOut = useCallback(async () => {
-  //   setIsLoading(true);
-  //   try {
-  //     await signOut();
-  //   } catch (err) {
-  //     console.error("Sign out error:", err);
-  //   } finally {
-  //     setIsLoading(false);
-  //   }
-  // }, [signOut]);
-
-  // const handleRefresh = useCallback(() => {
-  //   console.log("Refreshing grocery list items...");
-  // }, []);
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadItems();
+    setRefreshing(false);
+  }, [loadItems]);
 
   return (
     <View className="flex-1 bg-background">
@@ -44,6 +35,14 @@ export default function ListScreen() {
         data={pendingItems}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => <PendingItemCard item={item} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor="#009966"
+            colors={["#009966"]}
+          />
+        }
         contentContainerStyle={{
           padding: 20,
           gap: 12,
