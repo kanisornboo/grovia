@@ -5,18 +5,20 @@ import { useGroceryStore } from "@/store/grocery-store";
 const ListHeroCard = () => {
   const { items } = useGroceryStore();
 
+  // Filter out any undefined items
+  const validItems = (items ?? []).filter(Boolean);
+
   // Calculate the number of completed items
-  const completedCount = items.filter((item) => item.purchased).length;
+  const completedCount = validItems.filter((item) => item.purchased).length;
 
   // Calculate the number of remaining items
-  // how does it work? It subtracts the number of completed items from the total number of items to get the remaining count.
-  const remainingCount = items.length - completedCount;
+  const remainingCount = validItems.length - completedCount;
 
   // Calculate the number of pending items
   const pendingCount = remainingCount;
 
   // Calculate the completion rate as a percentage of completed items
-  const completionRate = items.length > 0 ? (completedCount / items.length) * 100 : 0; // Percentage of completed items
+  const completionRate = validItems.length > 0 ? (completedCount / validItems.length) * 100 : 0;
 
   return (
     <>
@@ -45,7 +47,7 @@ const ListHeroCard = () => {
 
         <View className="flex-row justify-between items-center ">
           <Text className="text-white text-lg font-bold">
-            {completedCount} out of {items.length} completed
+            {completedCount} out of {validItems.length} completed
           </Text>
           <Text className="text-white text-lg font-bold"> {completionRate.toFixed()}%</Text>
         </View>

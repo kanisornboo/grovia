@@ -14,7 +14,7 @@ export default function TabsLayout() {
   const tabTintColor = isDarkMode ? "#ffffff" : "#000000";
 
   const { loadItems, items } = useGroceryStore();
-  const remainingItems = items.filter((item) => !item.purchased).length;
+  // const remainingItems = items.filter((item) => !item.purchased).length;
 
   if (!isLoaded) {
     return (
@@ -44,7 +44,7 @@ export default function TabsLayout() {
           md="list"
         />
 
-        <NativeTabs.Trigger.Badge>{remainingItems.toString()}</NativeTabs.Trigger.Badge>
+        {/* <NativeTabs.Trigger.Badge>{remainingItems.toString()}</NativeTabs.Trigger.Badge> */}
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="planner">

@@ -45,7 +45,7 @@ const CompletedItemRow = ({ item }: { item: GroceryItem }) => {
 const CompletedItemCard = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const { items, togglePurchased, clearPurchased } = useGroceryStore();
-  const completedItems = items.filter((item) => item.purchased);
+  const completedItems = (items ?? []).filter((item) => item && item.purchased);
   const count = completedItems.length;
 
   // If there are no completed items, don't render the component

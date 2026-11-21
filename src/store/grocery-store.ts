@@ -1,12 +1,12 @@
 import { create } from "zustand";
 
-export type GroceryStore = "Produce" | "Dairy" | "Bakery" | "Pantry" | "Snacks";
-export type GroceryPriority = "high" | "medium" | "low";
+export type GroceryCategory = "Produce" | "Dairy" | "Bakery" | "Pantry" | "Snacks";
+export type GroceryPriority = "low" | "medium" | "high";
 
 export type GroceryItem = {
   id: string;
   name: string;
-  category: GroceryStore;
+  category: GroceryCategory;
   quantity: number;
   purchased: boolean;
   priority: GroceryPriority;
@@ -14,7 +14,7 @@ export type GroceryItem = {
 
 export type CreateItemInput = {
   name: string;
-  category: GroceryStore;
+  category: GroceryCategory;
   quantity: number;
   priority: GroceryPriority;
 };

@@ -1,6 +1,7 @@
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
 import { FontAwesome6 } from "@expo/vector-icons";
+import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import PlannerFormCard from "@/components/planner/PlannerFormCard";
 import PlannerHeroImage from "@/components/planner/PlannerHeroImage";
 import TabScreenBackground from "@/components/TabScreenBackground";
@@ -8,28 +9,25 @@ import { useGroceryStore } from "@/store/grocery-store";
 
 const PlannerScreen = () => {
   const { items } = useGroceryStore();
-  const pendingItems = items.filter((item) => !item.purchased).length;
-  const highPriorityItems = items.filter(
+
+  // Filter out any undefined items
+  const validItems = (items ?? []).filter(Boolean);
+
+  const pendingItems = validItems.filter((item) => !item.purchased).length;
+  const highPriorityItems = validItems.filter(
     (item) => !item.purchased && item.priority === "high"
   ).length;
-  const purchasedItems = items.filter((item) => item.purchased).length;
-  const lowPriorityItems = items.filter(
-    (item) => !item.purchased && item.priority === "low"
-  ).length;
-
-  const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
-  const purchasedQuantity = items
-    .filter((item) => item.purchased)
-    .reduce((sum, item) => sum + item.quantity, 0);
-  const lowPriorityQuantity = items
+  const lowPriorityQuantity = validItems
     .filter((item) => !item.purchased && item.priority === "low")
     .reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <ScrollView
+    <KeyboardAwareScrollView
+      bottomOffset={80}
       contentContainerStyle={{ padding: 20, gap: 14 }}
       className="flex-1 py-4 bg-background"
-      contentInsetAdjustmentBehavior="automatic">
+      contentInsetAdjustmentBehavior="automatic"
+      keyboardShouldPersistTaps="handled">
       <TabScreenBackground variant="vibrant" />
 
       <View className="gap-4 rounded-xl border border-border bg-card/70 p-5">
@@ -94,7 +92,7 @@ const PlannerScreen = () => {
       </View>
 
       <PlannerFormCard />
-    </ScrollView>
+    </KeyboardAwareScrollView>
   );
 };
 
