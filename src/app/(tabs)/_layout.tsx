@@ -13,8 +13,13 @@ export default function TabsLayout() {
   const isDarkMode = colorScheme === "dark";
   const tabTintColor = isDarkMode ? "#ffffff" : "#000000";
 
-  const { loadItems, items } = useGroceryStore();
-  // const remainingItems = items.filter((item) => !item.purchased).length;
+  const { loadItems } = useGroceryStore();
+
+  useEffect(() => {
+    if (isSignedIn) {
+      loadItems();
+    }
+  }, [isSignedIn, loadItems]);
 
   if (!isLoaded) {
     return (
@@ -27,10 +32,6 @@ export default function TabsLayout() {
   if (!isSignedIn) {
     return <Redirect href="/(auth)/sign-in" />;
   }
-
-  useEffect(() => {
-    loadItems();
-  }, []);
 
   return (
     <NativeTabs tintColor={tabTintColor}>

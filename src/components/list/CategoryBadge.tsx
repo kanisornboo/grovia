@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 
-import { GroceryItem } from "@/store/grocery-store";
+import { GroceryCategory } from "@/store/grocery-store";
 import { Cookie, Croissant, Leaf, type LucideIcon, Milk, Package, Tag } from "lucide-react-native";
 
 export const categoryIconMap: Record<string, LucideIcon> = {
@@ -11,19 +11,13 @@ export const categoryIconMap: Record<string, LucideIcon> = {
   Snacks: Cookie
 };
 
-const CategoryBadge = ({
-  category,
-  item
-}: {
-  category: string;
-  item: GroceryItem;
-}) => {
+const CategoryBadge = ({ category }: { category: GroceryCategory }) => {
   const IconComponent = categoryIconMap[category] || Tag;
 
   return (
     <View className="flex-row items-center gap-1">
       <IconComponent size={12} color="#9ca3af" />
-      <Text className="text-xs text-muted-foreground">{item.category}</Text>
+      <Text className="text-xs text-muted-foreground">{category}</Text>
     </View>
   );
 };

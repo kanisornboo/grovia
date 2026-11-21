@@ -5,24 +5,6 @@ import CategoryBadge from "./CategoryBadge";
 import PriorityIndicator from "./PriorityIndicator";
 import QuantityControls from "./QuantityControls";
 
-export const priorityConfig = {
-  low: {
-    bg: "bg-priority-low",
-    text: "text-priority-low-foreground",
-    dot: "bg-green-500"
-  },
-  medium: {
-    bg: "bg-priority-medium",
-    text: "text-priority-medium-foreground",
-    dot: "bg-yellow-500"
-  },
-  high: {
-    bg: "bg-priority-high",
-    text: "text-priority-high-foreground",
-    dot: "bg-red-500"
-  }
-};
-
 const PendingItemCard = ({ item }: { item: GroceryItem }) => {
   const { togglePurchased } = useGroceryStore();
 
@@ -47,7 +29,7 @@ const PendingItemCard = ({ item }: { item: GroceryItem }) => {
           </View>
 
           {/* Category Badge */}
-          <CategoryBadge category={item.category} item={item} />
+          <CategoryBadge category={item.category} />
         </View>
       </View>
 

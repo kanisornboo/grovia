@@ -52,9 +52,9 @@ const ListHeroCard = () => {
           <Text className="text-white text-lg font-bold"> {completionRate.toFixed()}%</Text>
         </View>
 
-        <View className="mt-4 overflow-hidden rounded-full bg-white/50">
+        <View className="mt-4 overflow-hidden rounded-full bg-white/30">
           <View
-            className="h-2 w-full bg-secondary rounded-full"
+            className="h-2 bg-white rounded-full"
             style={{ width: `${completionRate}%` }}
           />
         </View>

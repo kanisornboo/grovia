@@ -10,7 +10,24 @@ import Animated, {
 
 import { GroceryItem } from "@/store/grocery-store";
 import { useEffect } from "react";
-import { priorityConfig } from "./PendingItemCard";
+
+export const priorityConfig = {
+  low: {
+    bg: "bg-priority-low",
+    text: "text-priority-low-foreground",
+    dot: "bg-green-500"
+  },
+  medium: {
+    bg: "bg-priority-medium",
+    text: "text-priority-medium-foreground",
+    dot: "bg-yellow-500"
+  },
+  high: {
+    bg: "bg-priority-high",
+    text: "text-priority-high-foreground",
+    dot: "bg-red-500"
+  }
+};
 
 export const PulsingDot = ({ priority }: { priority: "low" | "medium" | "high" }) => {
   const scale = useSharedValue(1);
