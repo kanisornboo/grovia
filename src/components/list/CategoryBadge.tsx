@@ -1,18 +1,28 @@
 import { Text, View } from "react-native";
 
 import { GroceryItem } from "@/store/grocery-store";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Cookie, Croissant, Leaf, type LucideIcon, Milk, Package, Tag } from "lucide-react-native";
+
+export const categoryIconMap: Record<string, LucideIcon> = {
+  Produce: Leaf,
+  Dairy: Milk,
+  Bakery: Croissant,
+  Pantry: Package,
+  Snacks: Cookie
+};
 
 const CategoryBadge = ({
-  categoryIcon,
+  category,
   item
 }: {
-  categoryIcon: keyof typeof Ionicons.glyphMap;
+  category: string;
   item: GroceryItem;
 }) => {
+  const IconComponent = categoryIconMap[category] || Tag;
+
   return (
     <View className="flex-row items-center gap-1">
-      <Ionicons name={categoryIcon} size={12} color="#9ca3af" />
+      <IconComponent size={12} color="#9ca3af" />
       <Text className="text-xs text-muted-foreground">{item.category}</Text>
     </View>
   );
