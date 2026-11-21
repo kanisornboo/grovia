@@ -33,7 +33,10 @@ const ListHeroCard = () => {
         </Text>
 
         {/* Text white only in dark mode */}
-        <Text className="text-lg font-bold dark:text-white">Shopping List Progress</Text>
+        {/* <Text className="text-lg font-bold dark:text-white">Shopping List Progress</Text> */}
+        <Text className="text-2xl font-bold dark:text-white text-green-800">
+          Your Grocery List Progress
+        </Text>
       </View>
       <View className="rounded-3xl bg-primary p-5">
         <Text className="text-xs uppercase tracking-[1px] text-primary-foreground/60">

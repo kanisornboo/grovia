@@ -27,7 +27,7 @@ const PendingItemCard = ({ item }: { item: GroceryItem }) => {
   const { togglePurchased } = useGroceryStore();
 
   return (
-    <View className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+    <View className="rounded-2xl border border-border bg-card p-4 shadow-sm ">
       <View className="flex-row items-center gap-3">
         {/* Radio Button */}
         <Pressable

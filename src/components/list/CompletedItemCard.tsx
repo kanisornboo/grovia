@@ -1,7 +1,7 @@
 import { GroceryItem, useGroceryStore } from "@/store/grocery-store";
+import { Check, ChevronDown, ChevronUp, RotateCcw, Trash2 } from "lucide-react-native";
 import { Pressable, Text, View } from "react-native";
 
-import { Check, ChevronDown, ChevronUp, RotateCcw, Trash2 } from "lucide-react-native";
 import { useState } from "react";
 import { categoryIconMap } from "./CategoryBadge";
 
@@ -20,9 +20,7 @@ const CompletedItemRow = ({ item }: { item: GroceryItem }) => {
       <View className="flex-1">
         <Text className="text-base text-muted-foreground line-through">{item.name}</Text>
         <View className="flex-row items-center gap-1 mt-0.5">
-          {IconComponent ? (
-            <IconComponent size={11} color="#9ca3af" />
-          ) : null}
+          {IconComponent ? <IconComponent size={11} color="#9ca3af" /> : null}
           <Text className="text-xs text-muted-foreground">{item.category}</Text>
         </View>
       </View>
