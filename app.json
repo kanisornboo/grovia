@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "grocify",
-    "slug": "grocify",
+    "name": "Grovia",
+    "slug": "grovia",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "grocify",
+    "scheme": "grovia",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.kanisorn.grocify"
+      "bundleIdentifier": "com.kanisorn.grovia"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.kanisorn.grocify"
+      "package": "com.kanisorn.grovia"
     },
     "web": {
       "output": "server",
