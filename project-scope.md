@@ -28,15 +28,14 @@ It isn't meant to be a public product. There's one family and one list.
 ### 1. Signing in
 
 - You sign in with Google, Apple or GitHub (through Clerk).
-- Only family can get in. The server checks that your *verified* email is in the `FAMILY_EMAILS` setting. If it isn't, you see a "This account isn't on the family list" screen with a button to switch accounts.
+- For now, signing in only gets you past the welcome screen. The server doesn't check who you are yet (see *Known gaps*).
 - If you're signed out, you always land on the welcome screen. If you're signed in, you go straight to the list.
 - You can sign out from the Insights tab.
 
-### 2. One shared list that keeps itself up to date
+### 2. One shared list
 
 - Everyone works on the same list.
-- The app quietly checks for changes every 15 seconds while it's open, as soon as you come back to it, and whenever you open the List or Insights tab.
-- Each item shows who added it, and once it's bought, who bought it.
+- The list loads when you open the app. To see what others have changed since, pull down on the List tab.
 
 ### 3. The List tab
 
@@ -48,7 +47,6 @@ It isn't meant to be a public product. There's one family and one list.
   - delete it (🗑)
 - Bought items collapse into a *Completed* section, where you can restore them or clear them out.
 - You can pull down to refresh.
-- If a change fails to save, it's undone and a short message explains what happened.
 
 ### 4. The Planner tab
 
@@ -88,8 +86,9 @@ People might expect these, but Grovia doesn't do them today. They're not bugs, j
 
 ## What's coming next
 
-- **An AI helper for meals.** You describe what you want to cook, like "tacos for four on Friday", and it suggests the ingredients with categories and quantities filled in. You check the list, adjust it, and add it all at once. It'll be an API route behind the same family check (`authorizeFamilyMember`), with the AI key kept in the server's environment, never in an `EXPO_PUBLIC_` variable.
-- **Instant updates,** so changes show up for everyone straight away instead of within 15 seconds.
+- **Family-only access.** The server will check every request, and only let in people whose *verified* sign-in email is on a short family list. Anyone else will see a friendly "this account isn't on the family list" screen. This comes first, because until it's done the app can't safely go on the family's phones.
+- **A list that keeps itself up to date,** so you don't have to pull to refresh, and **who added and who bought** each item.
+- **An AI helper for meals.** You describe what you want to cook, like "tacos for four on Friday", and it suggests the ingredients with categories and quantities filled in. You check the list, adjust it, and add it all at once. It'll be an API route behind the family check, with the AI key kept in the server's environment, never in an `EXPO_PUBLIC_` variable.
 
 ---
 
@@ -100,26 +99,24 @@ People might expect these, but Grovia doesn't do them today. They're not bugs, j
  │   Screens    │ ──▶ │  Zustand store      │ ──▶ │  API routes      │ ──▶ │  Neon        │
  │ (src/app)    │ ◀── │  useGroceryStore    │ ◀── │  /api/items/*    │ ◀── │  Postgres    │
  └──────────────┘     └─────────────────────┘     └──────────────────┘     └──────────────┘
-   what you see        holds the list and           checks you're family,   where items
-                       calls the API                then uses Drizzle       are saved
+   what you see        holds the list and           reads and writes        where items
+                       calls the API                with Drizzle            are saved
 ```
 
 1. A screen calls something on the store, for example `togglePurchased(id)`.
-2. The store calls the matching API route (`PATCH /api/items/:id`) and sends along your Clerk sign-in token.
-3. The route checks the token and that you're on the family list (`src/lib/server/auth.ts`). It checks the input makes sense, then updates the database with Drizzle.
+2. The store calls the matching API route (`PATCH /api/items/:id`).
+3. The route updates the database with Drizzle.
 4. The store updates the list and the screens redraw.
-
-Ticking, deleting and changing quantities update the screen straight away, before the server answers, so the app feels quick. If the server says no, the change is undone. Adding an item waits for the server, because the server creates the item and records who added it.
 
 ### API routes
 
-Every route needs `Authorization: Bearer <Clerk session token>` from a family member. Without one you get `401` (not signed in); with a non-family account you get `403` (not on the family list).
+These don't ask who you are yet, so anyone who can reach the server can use them. That's the main reason the app isn't deployed.
 
 | Method | Route | What it does |
 | --- | --- | --- |
 | GET | `/api/items` | Get every item, newest first |
-| POST | `/api/items` | Add an item (records who added it) |
-| PATCH | `/api/items/:id` | Change the quantity **or** the bought status (records who bought it) |
+| POST | `/api/items` | Add an item |
+| PATCH | `/api/items/:id` | Change the quantity **or** the bought status |
 | DELETE | `/api/items/:id` | Delete an item |
 | POST | `/api/items/clear-purchased` | Delete all bought items |
 
@@ -132,16 +129,14 @@ There's one table, `grocery_items`:
 | Field | What it means |
 | --- | --- |
 | `id` | A unique ID |
-| `name` | What to buy, e.g. "Bananas" (up to 100 characters) |
+| `name` | What to buy, e.g. "Bananas" |
 | `category` | Produce, Dairy, Bakery, Pantry or Snacks |
-| `quantity` | How many, from 1 to 99 |
+| `quantity` | How many (the app keeps it between 1 and 99) |
 | `purchased` | `true` once it's been bought |
 | `priority` | low, medium or high |
-| `added_by` | First name of whoever added it |
-| `purchased_by` | First name of whoever bought it (empty until then) |
 | `updated_at` | When it last changed (used for sorting) |
 
-The allowed categories, priorities and limits live in `src/lib/grocery-constants.ts`, and both the app and the API use them.
+The app's form and buttons only offer valid values, but the server itself only checks that nothing is missing.
 
 ---
 
@@ -155,7 +150,7 @@ The allowed categories, priorities and limits live in `src/lib/grocery-constants
 | Zustand | App state | Small and simple |
 | Drizzle ORM | Database queries | Type-safe, and it reads like SQL |
 | Neon (Postgres) | The database | Serverless Postgres that works well from API routes |
-| Clerk | Sign-in (`@clerk/expo` in the app, `@clerk/backend` on the server) | Social login without building auth ourselves |
+| Clerk | Sign-in (`@clerk/expo` in the app) | Social login without building auth ourselves |
 | Reanimated | Animations (moving backgrounds, the floating cart, the priority pulse) | Smooth, because it runs on the UI thread |
 | lucide / FontAwesome | Icons | Clean, consistent icon sets |
 
@@ -171,16 +166,13 @@ src/
 │   └── api/items/            The API for grocery items
 ├── components/
 │   ├── ui/                   Shared pieces: Card, Text, SectionHeader, AnimatedGlow
-│   ├── auth/                 Welcome cart illustration, "not on the family list" screen
+│   ├── auth/                 Welcome cart illustration
 │   ├── list/                 Item cards, category chips, progress banner
 │   ├── planner/              The add-item form
 │   └── insights/             Stats sections, profile
-├── hooks/                    useThemeColors, useLiveSync, useAuthSocialAuth
+├── hooks/                    useThemeColors, useAuthSocialAuth
 ├── lib/
-│   ├── grocery-constants.ts  Allowed categories, priorities and limits
-│   └── server/
-│       ├── auth.ts           The family check (authorizeFamilyMember)
-│       └── db/               Schema, connection and queries
+│   └── server/db/            Schema, connection and queries
 └── store/                    useGroceryStore (Zustand)
 
 global.css                    Theme colors for light and dark mode
@@ -210,8 +202,6 @@ docs/deployment.md            How to get the app onto the family's phones
 1. Install: `npm install`
 2. Copy `.env.example` to `.env` and fill in:
    - `DATABASE_URL`: the Neon connection string
-   - `CLERK_SECRET_KEY`: the Clerk secret key (server only)
-   - `FAMILY_EMAILS`: comma-separated emails of people allowed in
    - `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`: the Clerk publishable key
 
    Ask whoever looks after the app for the values. `.env` is ignored by git, so never commit real secrets.
@@ -235,23 +225,27 @@ An honest list, so nobody is caught out. Most of these make good first tasks.
 
 | # | What | Why it matters |
 | --- | --- | --- |
-| 1 | **Deploying takes manual steps.** Someone has to deploy the API, set `origin` in `app.json`, and build for the family's phones. | Until then it only runs in development. The steps are in [docs/deployment.md](docs/deployment.md). |
-| 2 | **Sync isn't instant.** The list refreshes every 15 seconds while the app is open. | Changes from others can take a few seconds to show up. |
-| 3 | **Email sign-up isn't finished.** The screen isn't linked from anywhere and sends you to a route that doesn't exist (`/(home)`). | Only social sign-in works. That's fine for the family, but the screen should be finished or removed. |
-| 4 | **No automated tests.** | Everything is checked by hand. The store and API routes would be the best place to start. |
-| 5 | **Leftovers from earlier versions.** `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
-
-**Recently fixed:** family-only access with checks on every API route, background sync, "added by / bought by", new items showing up straight away, undoing changes that fail to save, and checking names, quantities, categories and priorities on the server.
+| 1 | **No family check yet.** The API routes don't ask who you are, so anyone who can reach the server can read and change the list. | Fine on our own computers, but it means the app mustn't be deployed until family-only access is in. |
+| 2 | **Deploying takes manual steps.** Someone has to deploy the API, set `origin` in `app.json`, and build for the family's phones. | Until then it only runs in development. The steps are in [docs/deployment.md](docs/deployment.md). |
+| 3 | **The list doesn't update by itself.** | You have to pull down on the List to see what others have changed. |
+| 4 | **New items can be slow to appear.** The server and the app disagree on what adding an item sends back. | A new item often only shows up after you refresh the list. |
+| 5 | **Failed saves aren't undone.** Ticking, deleting and clearing change the screen even if saving fails, and only the Planner shows an error. | The list on your phone can end up out of step with everyone else's until you refresh. |
+| 6 | **The server barely checks input.** It only makes sure nothing is missing. | Odd values (a quantity of 500, an unknown category) could get saved if they came from somewhere other than the app. |
+| 7 | **Email sign-up isn't finished.** The screen isn't linked from anywhere and sends you to a route that doesn't exist (`/(home)`). | Only social sign-in works. That's fine for the family, but the screen should be finished or removed. |
+| 8 | **No automated tests.** | Everything is checked by hand. The store and API routes would be the best place to start. |
+| 9 | **Leftovers from earlier versions.** `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
 
 ---
 
 ## What we'd do next
 
-1. Deploy it for the family, following [docs/deployment.md](docs/deployment.md) (gap #1).
-2. Build the AI meal helper (see *What's coming next*).
-3. Add tests for the store and API routes (gap #4).
-4. Finish or remove email sign-up (gap #3), and tidy up the leftovers (gap #5).
-5. Nice-to-haves: instant updates, editing an item's name or category, offline support.
+1. Add family-only access and proper input checks on the server (gaps #1 and #6).
+2. Fix new items not appearing and undo failed saves (gaps #4 and #5).
+3. Deploy it for the family, following [docs/deployment.md](docs/deployment.md) (gap #2).
+4. Keep the list up to date by itself, and show who added and bought things (gap #3).
+5. Build the AI meal helper (see *What's coming next*).
+6. Add tests for the store and API routes (gap #8), finish or remove email sign-up (gap #7), and tidy up the leftovers (gap #9).
+7. Nice-to-haves: editing an item's name or category, offline support.
 
 ---
 
