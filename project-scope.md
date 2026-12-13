@@ -6,16 +6,17 @@
 
 ## What is Grovia?
 
-Grovia is a **mobile grocery list app**. You sign in, add the things you need to buy, and tick them off as you shop. Along the way it shows how far through your list you are and which items are most urgent.
+Grovia is a **shared grocery list for our family**. Everyone signs in, adds the things they need, and whoever is at the store ticks them off. Along the way it shows how far through the list you are and which items are most urgent.
 
 It's built with Expo (React Native), so one codebase runs on **iOS and Android**. The backend lives inside the same project, as Expo Router API routes talking to a Postgres database.
 
-**In one sentence:** a calm, good-looking shopping list that helps you plan a trip and see your progress while you're in the store.
+**In one sentence:** one calm, good-looking shopping list the whole family shares, so nothing gets forgotten and nothing gets bought twice.
 
 ---
 
 ## Who is it for?
 
+- **Our family first.** The app exists so we can stop juggling lists across group chats and sticky notes, and keep one list everyone can add to.
 - **Shoppers** who want something nicer than a notes app: grouped by category, sorted by priority, with a clear sense of "how much is left".
 - **Developers** learning or building on a modern Expo stack (Expo Router API routes, NativeWind, Zustand, Drizzle, Clerk).
 
@@ -25,8 +26,14 @@ It's built with Expo (React Native), so one codebase runs on **iOS and Android**
 
 ### 1. Signing in
 - Sign in with **Google, Apple or GitHub** (via Clerk).
-- Signed-out users are always sent to the sign-in screen; signed-in users go straight to their list.
+- **Family only:** the server lets in only accounts whose *verified* email is listed in `FAMILY_EMAILS`. Anyone else sees a "This account isn't on the family list" screen with a button to switch accounts.
+- Signed-out users are always sent to the sign-in screen; signed-in users go straight to the list.
 - Sign out from the Insights tab.
+
+### Shared and in sync
+- Everyone in the family works on **one shared list**.
+- The list refreshes quietly **every 15 seconds** while the app is open, **when the app comes back to the foreground**, and **when you switch to the List or Insights tab**.
+- Each item shows **who added it**, and bought items show **who bought them**.
 
 ### 2. List tab: "My Grocery List"
 - A banner showing **progress**: how many items are done, the completion %, and how many are left.
@@ -60,13 +67,20 @@ It's built with Expo (React Native), so one codebase runs on **iOS and Android**
 These are things people might expect but that Grovia **does not** do today. They're not bugs, just not built yet:
 
 - ❌ Multiple lists (e.g. "Weekly shop" vs "Party")
-- ❌ Sharing a list with family or roommates on purpose (see *Known gaps*: the list is currently shared by accident)
 - ❌ Prices, budgets or store locations
 - ❌ Custom categories (the five categories are fixed)
 - ❌ Offline mode (the app needs a connection to load and save)
 - ❌ Push notifications or reminders
 - ❌ Barcode scanning or product images
 - ❌ Web as a supported target (the web build exists because API routes need it, but the UI is designed for phones)
+- ❌ Multiple families or households (Grovia is built for one family's list)
+
+---
+
+## Roadmap (coming soon)
+
+- 🤖 **AI meal-to-ingredients.** Chat about what you want to eat ("tacos for 4 on Friday") and Grovia suggests an ingredient list with the category and quantity filled in. Review it, tweak it, and add it to the shared list. It will be a server-side API route behind the same family-only check (`authorizeFamilyMember`), with the AI key in server environment variables, never in an `EXPO_PUBLIC_` variable.
+- ⚡ **Instant updates.** Push changes to everyone the moment they happen, instead of the 15-second refresh.
 
 ---
 
@@ -82,21 +96,23 @@ These are things people might expect but that Grovia **does not** do today. They
 ```
 
 1. A screen calls an action on the store, like `togglePurchased(id)`.
-2. The store calls the matching API route (`PATCH /api/items/:id`).
-3. The API route uses Drizzle to update the database and sends back the result.
+2. The store calls the matching API route (`PATCH /api/items/:id`), sending the signed-in user's **Clerk session token**.
+3. The API route checks the token and that the user is on the family list (`src/lib/server/auth.ts`), validates the input, then uses Drizzle to update the database.
 4. The store updates its list and the screens re-render.
 
-Some actions (ticking an item, deleting) update the screen **immediately** without waiting for the server. That keeps the app feeling snappy.
+Ticking, deleting and changing quantity update the screen **immediately**. If the server says no, the change is **rolled back** and a short message explains why. Adding waits for the server, because the server creates the item and records who added it.
 
 ### API routes
 
-| Method | Route                          | What it does                          |
-| ------ | ------------------------------ | ------------------------------------- |
-| GET    | `/api/items`                   | Get every item (newest first)         |
-| POST   | `/api/items`                   | Add an item                           |
-| PATCH  | `/api/items/:id`               | Change quantity **or** bought status  |
-| DELETE | `/api/items/:id`               | Delete an item                        |
-| POST   | `/api/items/clear-purchased`   | Delete all bought items               |
+Every route needs `Authorization: Bearer <Clerk session token>` from a family member. Otherwise it returns `401` (not signed in) or `403` (not on the family list).
+
+| Method | Route | What it does |
+| --- | --- | --- |
+| GET | `/api/items` | Get every item (newest first) |
+| POST | `/api/items` | Add an item (records who added it) |
+| PATCH | `/api/items/:id` | Change quantity **or** bought status (records who bought it) |
+| DELETE | `/api/items/:id` | Delete an item |
+| POST | `/api/items/clear-purchased` | Delete all bought items |
 
 ---
 
@@ -112,6 +128,8 @@ There's one table, `grocery_items`:
 | `quantity`   | How many (always at least 1)                       |
 | `purchased`  | `true` once it's been bought                       |
 | `priority`   | low, medium or high                                |
+| `added_by`   | First name of the family member who added it       |
+| `purchased_by` | First name of whoever bought it (empty until bought) |
 | `updated_at` | When it last changed (used for sorting)            |
 
 ---
@@ -173,11 +191,13 @@ tailwind.config.js        Maps those colors and Poppins weights to Tailwind clas
 ## Getting started
 
 1. **Install:** `npm install`
-2. **Environment:** create a `.env` file with:
+2. **Environment:** copy `.env.example` to `.env` and fill in:
    - `DATABASE_URL`: your Neon Postgres connection string
+   - `CLERK_SECRET_KEY`: your Clerk secret key (server only)
+   - `FAMILY_EMAILS`: comma-separated emails allowed to use the list
    - `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`: your Clerk publishable key
 
-   Ask a teammate for the values. **Never commit real secrets.**
+   Ask a family member who maintains the app for the values. `.env` is ignored by git, so **never commit real secrets.**
 3. **Database:** `npm run database:push` creates the table; `npm run seed:grocery` adds sample items.
 4. **Run:** `npx expo start` (add `-c` after changing Tailwind or theme files).
 
@@ -196,27 +216,25 @@ npx tsc --noEmit
 
 An honest list, so nobody is surprised. These are good first tasks.
 
-| # | What                                                                 | Why it matters                                                                   |
-| - | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1 | **Items aren't tied to a user.** Everyone who signs in sees the same list, and the API doesn't check who's calling. | Biggest gap. Needs a `user_id` column and auth checks in the API routes. |
-| 2 | **A new item doesn't appear until you refresh.** The API returns `items`, but the app reads `item`. | Confusing right after adding something. |
-| 3 | **The screen can drift from the database.** Ticking or deleting updates the screen even if the server call fails, with no undo. | The list can show something the database doesn't have. |
-| 4 | **Sign-up isn't finished.** The sign-up screen isn't linked from sign-in, "Create a Free Account" does nothing yet, and it redirects to a route that doesn't exist (`/(home)`). | Only social login works today. |
-| 5 | **The API doesn't validate category or priority.** Any text is accepted. | Bad data could break the category and priority views. |
-| 6 | **No automated tests.**                                              | Changes are checked by hand.                                                     |
-| 7 | **Leftovers from earlier versions.** The package name is still `grocify`, the splash screen is the old blue, the README is Expo boilerplate, and `example/` and `components/nativewindui/` show lint/type errors. | Housekeeping. |
+| # | What | Why it matters |
+| --- | --- | --- |
+| 1 | **Deployment needs manual steps.** Someone has to deploy the API, set `origin` in `app.json`, and build for the family's phones. | Until then the app only runs in development. Step-by-step guide: [docs/deployment.md](docs/deployment.md). |
+| 2 | **Sync isn't instant.** The list refreshes every 15 seconds while the app is open. | Changes from others can take a few seconds to appear. |
+| 3 | **Sign-up isn't finished.** The email sign-up screen isn't linked from anywhere and redirects to a route that doesn't exist (`/(home)`). | Only social login works today. That's fine for the family, but the dead screen should be finished or removed. |
+| 4 | **No automated tests.** | Changes are checked by hand. The store and API routes are the best first candidates. |
+| 5 | **Leftovers from earlier versions.** The package name is still `grocify`, and `example/` and `components/nativewindui/` show lint/type errors. | Housekeeping. |
+
+**Fixed recently:** family-only access with sign-in checks on every API route, background sync, "added by / bought by", new items appearing immediately, rollback when a change fails, and input validation for category, priority, quantity and name.
 
 ---
 
 ## Possible next steps
 
-Roughly in order of value:
-
-1. Per-user lists (fixes gap #1).
-2. Fix the add-item response, and roll back the screen when a server call fails (gaps #2 and #3).
-3. Finish email sign-up, or remove it.
-4. Basic tests for the store and API routes.
-5. Nice-to-haves: shared lists, editing an item's name or category, offline support.
+1. **Deploy for the family** by following [docs/deployment.md](docs/deployment.md) (gap #1).
+2. **AI meal-to-ingredients** (see *Roadmap*).
+3. **Tests** for the store and API routes (gap #4).
+4. Finish or remove email sign-up (gap #3), and tidy the leftovers (gap #5).
+5. Nice-to-haves: instant updates, editing an item's name or category, offline support.
 
 ---
 
