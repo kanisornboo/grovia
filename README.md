@@ -37,7 +37,7 @@ It's a small app made for us, not a product. If you're reading this because you'
 
 ## What it does
 
-You sign in with Google, Apple or GitHub. Only people on the family list can get in. Anyone else gets a polite "this account isn't on the family list" screen.
+You sign in with Google, Apple or GitHub, and then you're looking at the same list as everyone else.
 
 Once you're in, there are three tabs:
 
@@ -45,25 +45,24 @@ Once you're in, there are three tabs:
 - **Planner** is where you add things: a name, how many, a category (Produce, Dairy, Bakery, Pantry or Snacks) and how urgent it is.
 - **Insights** shows a few numbers about the list, like how many items are left and what's in each category. You can also clear out everything that's been bought.
 
-A few details we cared about:
+To see what others have changed, pull down on the List to refresh it.
 
-- Each item shows who added it, and once it's bought, who bought it.
-- The list keeps itself up to date. It checks for changes every 15 seconds while the app is open, and again whenever you come back to it.
-- If something fails to save (say the Wi-Fi drops mid-tap), the change is undone and you'll see a short message, so the list never lies to you.
-- It has a light and dark mode, and the backgrounds move gently. If you've turned on *Reduce Motion* on your phone, they stay still.
+It has a light and dark mode, and the backgrounds move gently. If you've turned on *Reduce Motion* on your phone, they stay still.
 
 ---
 
 ## What's next
 
-The big one is an **AI helper for meals**. Instead of typing items one by one, you'll just have a conversation with it. Tell it what you feel like eating, something like "tacos for four on Friday" or "a healthy dinner with salmon", and it will come up with the ingredient list for you, with categories and quantities filled in. You look over the list, change what you like, and add it all in one go. It'll run on our server behind the same family check, so the AI key never ends up inside the app.
+First, we want to make sure only our family can get in. The plan is for the server to check every request against a short list of family email addresses, and to turn everyone else away with a friendly message. Once that's in, we'd also like the list to keep itself up to date without a pull to refresh, and for each item to show who added it and who bought it.
 
-After that, we'd like changes to show up for everyone instantly, rather than within 15 seconds.
+The big one after that is an **AI helper for meals**. Instead of typing items one by one, you'll just have a conversation with it. Tell it what you feel like eating, something like "tacos for four on Friday" or "a healthy dinner with salmon", and it will come up with the ingredient list for you, with categories and quantities filled in. You look over the list, change what you like, and add it all in one go. It'll run on our server behind the family check, so the AI key never ends up inside the app.
 
 ## Things that aren't done yet
 
-- Getting it onto everyone's phones still takes some manual setup. The steps are in [docs/deployment.md](docs/deployment.md).
-- Sync isn't instant. Changes from others take up to about 15 seconds to appear.
+- The server doesn't check who's asking yet. Signing in only gets you past the welcome screen, and anyone who can reach the server could read or change the list. That's fine while we build it on our own computers, but it's the reason it isn't on the family's phones yet.
+- The list doesn't update by itself. Pull down on the List to see what others have changed.
+- A newly added item sometimes doesn't appear until you refresh the list.
+- If a change fails to save, the app can still show it as done, and only the Planner shows an error message.
 - There are no automated tests yet.
 
 The longer list, with a bit more detail, is in [project-scope.md](project-scope.md#known-gaps-and-rough-edges).
@@ -79,10 +78,10 @@ The longer list, with a bit more detail, is in [project-scope.md](project-scope.
 | Styling | [NativeWind 4](https://www.nativewind.dev/) (Tailwind CSS) |
 | State | [Zustand](https://zustand.docs.pmnd.rs/) |
 | Database | [Drizzle ORM](https://orm.drizzle.team/) with [Neon](https://neon.tech/) Postgres |
-| Sign-in | [Clerk](https://clerk.com/) (`@clerk/expo` in the app, `@clerk/backend` on the server) |
+| Sign-in | [Clerk](https://clerk.com/) (`@clerk/expo` in the app) |
 | Animation | [Reanimated](https://docs.swmansion.com/react-native-reanimated/) |
 
-When you do something in the app, the screen asks the store (`useGroceryStore`), and the store calls an API route under `/api/items`. Each call carries your Clerk sign-in token. The route checks that you're on the family list, then reads or writes the database with Drizzle. [project-scope.md](project-scope.md#how-it-works-the-big-picture) has a diagram and the full list of routes.
+When you do something in the app, the screen asks the store (`useGroceryStore`), and the store calls an API route under `/api/items`. The route reads or writes the database with Drizzle. [project-scope.md](project-scope.md#how-it-works-the-big-picture) has a diagram and the full list of routes.
 
 ---
 
@@ -109,12 +108,10 @@ When you do something in the app, the screen asks the store (`useGroceryStore`),
 
    ```bash
    DATABASE_URL=postgresql://...            # Neon connection string (server only)
-   CLERK_SECRET_KEY=sk_...                  # lets the server check sign-ins (server only)
-   FAMILY_EMAILS=mum@example.com,dad@...    # who's allowed in (server only)
    EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_... # Clerk's public key, bundled into the app
    ```
 
-   `.env` is ignored by git, so your secrets stay on your machine. If `CLERK_SECRET_KEY` or `FAMILY_EMAILS` is missing, the server turns every request away. That's on purpose: we'd rather it break loudly than let strangers in.
+   `.env` is ignored by git, so your secrets stay on your machine.
 
 3. Set up the database:
 
@@ -139,7 +136,7 @@ When you do something in the app, the screen asks the store (`useGroceryStore`),
 
 ### Putting it on the family's phones
 
-A real install needs the API deployed somewhere and the app pointed at it. [docs/deployment.md](docs/deployment.md) walks through it step by step.
+Not yet. Until the family check is in, the server would let anyone in, so please don't deploy it. When it's ready, a real install needs the API deployed somewhere and the app pointed at it, and [docs/deployment.md](docs/deployment.md) walks through it step by step.
 
 ---
 
@@ -170,10 +167,9 @@ src/
 ├── components/
 │   ├── ui/               Shared pieces: Card, Text, SectionHeader, AnimatedGlow
 │   └── auth/ list/ planner/ insights/   Pieces for each screen
-├── hooks/                useThemeColors, useLiveSync, useAuthSocialAuth
+├── hooks/                useThemeColors, useAuthSocialAuth
 ├── lib/
-│   ├── grocery-constants.ts   Allowed categories and priorities
-│   └── server/           Family check (auth.ts) and the database layer (db/)
+│   └── server/db/        The database layer (Drizzle schema and queries)
 └── store/                useGroceryStore (Zustand)
 
 global.css                Theme colors for light and dark mode
