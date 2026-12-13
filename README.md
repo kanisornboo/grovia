@@ -61,7 +61,6 @@ The big one after that is an **AI helper for meals**. Instead of typing items on
 
 - The server doesn't check who's asking yet. Signing in only gets you past the welcome screen, and anyone who can reach the server could read or change the list. That's fine while we build it on our own computers, but it's the reason it isn't on the family's phones yet.
 - The list doesn't update by itself. Pull down on the List to see what others have changed.
-- A newly added item sometimes doesn't appear until you refresh the list.
 - If a change fails to save, the app can still show it as done, and only the Planner shows an error message.
 - There are no automated tests yet.
 

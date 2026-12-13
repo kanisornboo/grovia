@@ -228,23 +228,22 @@ An honest list, so nobody is caught out. Most of these make good first tasks.
 | 1 | **No family check yet.** The API routes don't ask who you are, so anyone who can reach the server can read and change the list. | Fine on our own computers, but it means the app mustn't be deployed until family-only access is in. |
 | 2 | **Deploying takes manual steps.** Someone has to deploy the API, set `origin` in `app.json`, and build for the family's phones. | Until then it only runs in development. The steps are in [docs/deployment.md](docs/deployment.md). |
 | 3 | **The list doesn't update by itself.** | You have to pull down on the List to see what others have changed. |
-| 4 | **New items can be slow to appear.** The server and the app disagree on what adding an item sends back. | A new item often only shows up after you refresh the list. |
-| 5 | **Failed saves aren't undone.** Ticking, deleting and clearing change the screen even if saving fails, and only the Planner shows an error. | The list on your phone can end up out of step with everyone else's until you refresh. |
-| 6 | **The server barely checks input.** It only makes sure nothing is missing. | Odd values (a quantity of 500, an unknown category) could get saved if they came from somewhere other than the app. |
-| 7 | **Email sign-up isn't finished.** The screen isn't linked from anywhere and sends you to a route that doesn't exist (`/(home)`). | Only social sign-in works. That's fine for the family, but the screen should be finished or removed. |
-| 8 | **No automated tests.** | Everything is checked by hand. The store and API routes would be the best place to start. |
-| 9 | **Leftovers from earlier versions.** `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
+| 4 | **Failed saves aren't undone.** Ticking, deleting and clearing change the screen even if saving fails, and only the Planner shows an error. | The list on your phone can end up out of step with everyone else's until you refresh. |
+| 5 | **The server barely checks input.** It only makes sure nothing is missing. | Odd values (a quantity of 500, an unknown category) could get saved if they came from somewhere other than the app. |
+| 6 | **Email sign-up isn't finished.** The screen isn't linked from anywhere and sends you to a route that doesn't exist (`/(home)`). | Only social sign-in works. That's fine for the family, but the screen should be finished or removed. |
+| 7 | **No automated tests.** | Everything is checked by hand. The store and API routes would be the best place to start. |
+| 8 | **Leftovers from earlier versions.** `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
 
 ---
 
 ## What we'd do next
 
-1. Add family-only access and proper input checks on the server (gaps #1 and #6).
-2. Fix new items not appearing and undo failed saves (gaps #4 and #5).
+1. Add family-only access and proper input checks on the server (gaps #1 and #5).
+2. Undo changes that fail to save (gap #4).
 3. Deploy it for the family, following [docs/deployment.md](docs/deployment.md) (gap #2).
 4. Keep the list up to date by itself, and show who added and bought things (gap #3).
 5. Build the AI meal helper (see *What's coming next*).
-6. Add tests for the store and API routes (gap #8), finish or remove email sign-up (gap #7), and tidy up the leftovers (gap #9).
+6. Add tests for the store and API routes (gap #7), finish or remove email sign-up (gap #6), and tidy up the leftovers (gap #8).
 7. Nice-to-haves: editing an item's name or category, offline support.
 
 ---

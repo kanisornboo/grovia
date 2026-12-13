@@ -23,8 +23,8 @@ export async function POST(request: Request) {
       });
     }
 
-    const items = await createGroceryItem({ name, quantity, category, priority });
-    return Response.json({ items, body });
+    const item = await createGroceryItem({ name, quantity, category, priority });
+    return Response.json({ item }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return new Response(JSON.stringify({ error: `Failed to create grocery item: ${message}` }), {

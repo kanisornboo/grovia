@@ -74,8 +74,12 @@ export const useGroceryStore = create<GroceryStoreState>((set, get) => ({
           priority: input.priority
         })
       });
-      const payload = (await res.json()) as ItemResponse;
-      // set({ items: [...get().items, payload.item] });
+      const payload = (await res.json()) as ItemResponse & { error?: string };
+
+      // Don't add anything to the list unless the server actually created the item
+      if (!res.ok || !payload.item) {
+        throw new Error(payload.error ?? "Failed to add item");
+      }
 
       // Add the new item to the beginning of the items array
       set((state) => ({

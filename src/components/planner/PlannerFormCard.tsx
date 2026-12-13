@@ -29,12 +29,21 @@ const PlannerFormCard = () => {
   // Determine if the form can be submitted based on required fields
   const canCreate = name.trim().length > 0;
 
-  const handleQuantityChange = (value: string) => {
-    // Ensure the quantity is a valid number, default to 1 if not
+  // Turns whatever is in the field into a whole number from 1 to 99 (empty or 0 becomes 1)
+  const parseQuantity = (value: string) => {
     const numericValue = parseInt(value, 10);
+    return isNaN(numericValue) ? 1 : Math.min(99, Math.max(1, numericValue));
+  };
 
-    // Update the quantity state with a valid number, defaulting to 1 if the input is invalid
-    setQuantity(isNaN(numericValue) ? "1" : numericValue.toString());
+  const handleQuantityChange = (value: string) => {
+    // Keep digits only (max 2) and allow an empty field while typing,
+    // so the default "1" can be deleted and replaced
+    setQuantity(value.replace(/[^0-9]/g, "").slice(0, 2));
+  };
+
+  // When the field loses focus, fill in a valid number again
+  const handleQuantityBlur = () => {
+    setQuantity(parseQuantity(quantity).toString());
   };
 
   const handleAddItem = async () => {
@@ -46,7 +55,7 @@ const PlannerFormCard = () => {
           category,
           priority
         });
-        await addItems({ name: name.trim(), quantity: parseInt(quantity, 10), category, priority });
+        await addItems({ name: name.trim(), quantity: parseQuantity(quantity), category, priority });
 
         Alert.alert("Success", "Item added successfully");
 
@@ -92,6 +101,9 @@ const PlannerFormCard = () => {
           placeholderTextColor={mutedIconColor}
           value={quantity}
           onChangeText={handleQuantityChange}
+          onBlur={handleQuantityBlur}
+          selectTextOnFocus
+          maxLength={2}
           keyboardType="number-pad"
         />
         <Text className="text-sm text-muted-foreground">units</Text>

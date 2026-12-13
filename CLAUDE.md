@@ -68,14 +68,13 @@ Run lint and typecheck before declaring any task done. Known pre-existing failur
 | Method | Route | Returns |
 | --- | --- | --- |
 | GET | `/api/items` | `{ items }`, newest `updated_at` first |
-| POST | `/api/items` | `{ items, body }` (see Known issues) |
+| POST | `/api/items` | `{ item }` (201) |
 | PATCH | `/api/items/:id` | `{ item }`; body is `{ quantity }` **or** `{ purchased }` |
 | DELETE | `/api/items/:id` | `{ id }` |
 | POST | `/api/items/clear-purchased` | `{ items }` |
 
 ### Known issues
 
-- `POST /api/items` returns `{ items, body }`, but `addItems` reads `payload.item`, so a newly added item doesn't show until the list reloads.
 - `togglePurchased`, `removeItem` and `clearPurchased` update local state even when the request fails (no rollback).
 
 ### Key Patterns
