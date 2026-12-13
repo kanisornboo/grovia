@@ -33,8 +33,6 @@ async function seed() {
       quantity INTEGER NOT NULL DEFAULT 1,
       purchased BOOLEAN NOT NULL DEFAULT FALSE,
       priority TEXT NOT NULL DEFAULT 'medium',
-      added_by TEXT,
-      purchased_by TEXT,
       updated_at BIGINT NOT NULL
     )
   `;
