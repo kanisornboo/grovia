@@ -1,21 +1,20 @@
+import { authorizeFamilyMember } from "@/lib/server/auth";
 import { clearPurchasedGroceryItems } from "@/lib/server/db/db-actions";
 
-/**
- * Clears all purchased grocery items from the database.
- * @returns A JSON response containing the cleared grocery items or an error message if the operation fails.
- *
- */
-export async function POST() {
+/** POST /api/items/clear-purchased — delete every bought item */
+export async function POST(request: Request) {
+  const auth = await authorizeFamilyMember(request);
+  if ("response" in auth) return auth.response;
+
   try {
     const items = await clearPurchasedGroceryItems();
-    return Response.json({ items }); // Return the cleared items as JSON response
+    return Response.json({ items });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return new Response(
-      JSON.stringify({ error: `Failed to clear purchased grocery items: ${message}` }),
-      {
-        status: 500
-      }
+    console.error(error);
+    return Response.json(
+      { error: `Failed to clear purchased grocery items: ${message}` },
+      { status: 500 }
     );
   }
 }

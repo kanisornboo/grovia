@@ -4,7 +4,9 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { Redirect } from "expo-router";
 import { useAuth } from "@clerk/expo";
 import { useEffect } from "react";
+import NotFamilyScreen from "@/components/auth/NotFamilyScreen";
 import { useGroceryStore } from "../../store/grocery-store";
+import { useLiveSync } from "@/hooks/useLiveSync";
 import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function TabsLayout() {
@@ -13,13 +15,17 @@ export default function TabsLayout() {
   // Active tab uses the deep-teal primary (pale mint in dark mode)
   const tabTintColor = primary;
 
-  const { loadItems } = useGroceryStore();
+  const loadItems = useGroceryStore((state) => state.loadItems);
+  const accessDenied = useGroceryStore((state) => state.accessDenied);
 
   useEffect(() => {
     if (isSignedIn) {
       loadItems();
     }
   }, [isSignedIn, loadItems]);
+
+  // Keep the shared family list fresh while the app is open
+  useLiveSync(Boolean(isSignedIn) && !accessDenied);
 
   if (!isLoaded) {
     return (
@@ -31,6 +37,10 @@ export default function TabsLayout() {
 
   if (!isSignedIn) {
     return <Redirect href="/(auth)/sign-in" />;
+  }
+
+  if (accessDenied) {
+    return <NotFamilyScreen />;
   }
 
   return (

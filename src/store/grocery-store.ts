@@ -1,7 +1,9 @@
-import { create } from "zustand";
+import type { GroceryCategory, GroceryPriority } from "@/lib/grocery-constants";
 
-export type GroceryCategory = "Produce" | "Dairy" | "Bakery" | "Pantry" | "Snacks";
-export type GroceryPriority = "low" | "medium" | "high";
+import { create } from "zustand";
+import { getClerkInstance } from "@clerk/expo";
+
+export type { GroceryCategory, GroceryPriority };
 
 export type GroceryItem = {
   id: string;
@@ -10,6 +12,10 @@ export type GroceryItem = {
   quantity: number;
   purchased: boolean;
   priority: GroceryPriority;
+  /** Family member who added the item (null for items created before this was tracked) */
+  addedBy?: string | null;
+  /** Family member who bought the item; null while not bought */
+  purchasedBy?: string | null;
 };
 
 export type CreateItemInput = {
@@ -19,178 +25,210 @@ export type CreateItemInput = {
   priority: GroceryPriority;
 };
 
-type ItemsResponse = {
-  items: GroceryItem[];
-};
+type ItemsResponse = { items: GroceryItem[] };
+type ItemResponse = { item: GroceryItem };
 
-type ItemResponse = {
-  item: GroceryItem;
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly code?: string
+  ) {
+    super(message);
+  }
+}
+
+/** fetch() wrapper that sends the Clerk session token and turns error responses into ApiError. */
+async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+  const token = await getClerkInstance().session?.getToken();
+
+  const res = await fetch(path, {
+    method: init.method ?? "GET",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body)
+  });
+
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new ApiError(payload.error ?? `Request failed (${res.status})`, res.status, payload.code);
+  }
+  return payload as T;
+}
+
+const isNotFamily = (error: unknown) =>
+  error instanceof ApiError && error.status === 403 && error.code === "not_family";
+
+/**
+ * Number of writes in flight. Background syncs are skipped while > 0 so a
+ * refresh can't overwrite a change the user just made.
+ */
+let pendingMutations = 0;
+const trackMutation = async <T>(run: () => Promise<T>): Promise<T> => {
+  pendingMutations += 1;
+  try {
+    return await run();
+  } finally {
+    pendingMutations -= 1;
+  }
 };
 
 type GroceryStoreState = {
   items: GroceryItem[];
   isLoading: boolean;
   error: string | null;
-  loadItems: () => Promise<void>;
-  addItems: (input: CreateItemInput) => Promise<GroceryItem | void>;
-  updateQuantity: (id: string, quantity: number) => void;
-  togglePurchased: (id: string) => void;
-  removeItem: (id: string) => void;
-  clearPurchased: () => void;
+  /** True when the signed-in account isn't on the family list (FAMILY_EMAILS) */
+  accessDenied: boolean;
+  /** `silent` = background sync: no spinner, failures only logged */
+  loadItems: (options?: { silent?: boolean }) => Promise<void>;
+  /** Resolves to the created item, or undefined if it failed (see `error`) */
+  addItems: (input: CreateItemInput) => Promise<GroceryItem | undefined>;
+  updateQuantity: (id: string, quantity: number) => Promise<void>;
+  togglePurchased: (id: string) => Promise<void>;
+  removeItem: (id: string) => Promise<void>;
+  clearPurchased: () => Promise<void>;
+  /** Clear everything, e.g. after signing out */
+  reset: () => void;
 };
 
-export const useGroceryStore = create<GroceryStoreState>((set, get) => ({
-  items: [],
+const initialState = {
+  items: [] as GroceryItem[],
   isLoading: false,
-  error: null,
-  loadItems: async () => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await fetch("/api/items");
-      const payload = (await res.json()) as ItemsResponse;
+  error: null as string | null,
+  accessDenied: false
+};
 
-      if (!res.ok) {
-        throw new Error("Failed to load items");
+export const useGroceryStore = create<GroceryStoreState>((set, get) => {
+  const handleError = (error: unknown) => {
+    if (isNotFamily(error)) {
+      set({ accessDenied: true, items: [] });
+      return;
+    }
+    console.error(error);
+    set({ error: error instanceof Error ? error.message : String(error) });
+  };
+
+  const replaceItem = (item: GroceryItem) =>
+    set((state) => ({ items: state.items.map((current) => (current.id === item.id ? item : current)) }));
+
+  return {
+    ...initialState,
+
+    loadItems: async ({ silent = false } = {}) => {
+      if (silent && pendingMutations > 0) return;
+      if (!silent) set({ isLoading: true, error: null });
+
+      try {
+        const { items } = await api<ItemsResponse>("/api/items");
+        // A change may have started while we were fetching; keep the newer local state.
+        if (silent && pendingMutations > 0) return;
+        set({ items, accessDenied: false });
+      } catch (error) {
+        if (silent && !isNotFamily(error)) {
+          console.warn("Background sync failed", error);
+          return;
+        }
+        handleError(error);
+      } finally {
+        if (!silent) set({ isLoading: false });
       }
+    },
 
-      set({ items: payload.items });
-    } catch (error) {
-      console.error(error);
-      set({ error: (error as Error).message });
-    } finally {
-      set({ isLoading: false });
-    }
-  },
-  addItems: async (input) => {
-    set({ isLoading: true, error: null });
-    try {
-      const res = await fetch("/api/items", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: input.name,
-          category: input.category,
-          quantity: input.quantity,
-          priority: input.priority
-        })
-      });
-      const payload = (await res.json()) as ItemResponse;
-      // set({ items: [...get().items, payload.item] });
-
-      // Add the new item to the beginning of the items array
-      set((state) => ({
-        items: [payload.item, ...state.items]
-      }));
-
-      // Return the newly added item
-      return payload.item;
-    } catch (error) {
-      set({ error: (error as Error).message });
-    } finally {
-      set({ isLoading: false });
-    }
-  },
-  updateQuantity: async (id: string, quantity: number) => {
-    // we'r setting max to 1 to ensure quantity is never less than 1
-    const nextQuantity = Math.max(1, quantity);
-    set({ error: null });
-
-    try {
-      const res = await fetch(`/api/items/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quantity: nextQuantity })
-      });
-      if (!res.ok) {
-        throw new Error("Failed to update quantity");
+    // Not optimistic: the server creates the id and records who added it.
+    addItems: async (input) => {
+      set({ isLoading: true, error: null });
+      try {
+        const { item } = await trackMutation(() =>
+          api<ItemResponse>("/api/items", { method: "POST", body: input })
+        );
+        set((state) => ({ items: [item, ...state.items] }));
+        return item;
+      } catch (error) {
+        handleError(error);
+        return undefined;
+      } finally {
+        set({ isLoading: false });
       }
-      const payload = (await res.json()) as ItemResponse;
+    },
 
-      // Update the item in the state with the new quantity from the server response
-      // We replace the entire item with the updated item from the server response to ensure all fields are up-to-date
-      set((state) => ({
-        items: state.items.map((item) => (item.id === id ? payload.item : item))
-      }));
-    } catch (error) {
-      set({ error: (error as Error).message });
-    }
-  },
-  togglePurchased: async (id: string) => {
-    // Find the current item in the state by its ID
-    // If the item doesn't exist, exit early
-    // using get() to check the current state. get() method is provided by the store to access the current state outside of the set function. it comes from the zustand store API.
-    const currentItem = get().items.find((item) => item.id === id);
-    if (!currentItem) return;
+    // Optimistic: update the screen first, undo if the server says no.
+    updateQuantity: async (id, quantity) => {
+      const previous = get().items.find((item) => item.id === id);
+      if (!previous) return;
 
-    // Determine the next purchased state by toggling the current purchased value of the current item
-    // This ensures that the UI reflects the correct purchased state immediately, even before any server confirmation.
-    const nextPurchased = !currentItem.purchased;
-    set({ error: null });
+      const nextQuantity = Math.min(99, Math.max(1, Math.round(quantity)));
+      if (nextQuantity === previous.quantity) return;
 
-    try {
-      const res = await fetch(`/api/items/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ purchased: nextPurchased })
-      });
-      if (!res.ok) {
-        throw new Error("Failed to update purchased state");
+      set({ error: null });
+      replaceItem({ ...previous, quantity: nextQuantity });
+
+      try {
+        const { item } = await trackMutation(() =>
+          api<ItemResponse>(`/api/items/${id}`, { method: "PATCH", body: { quantity: nextQuantity } })
+        );
+        replaceItem(item);
+      } catch (error) {
+        replaceItem(previous);
+        handleError(error);
       }
-    } catch (error) {
-      set({ error: (error as Error).message });
-    }
+    },
 
-    // Update the UI to reflect the new purchased state immediately, even if the server request fails
-    // This ensures that the UI remains responsive and reflects the user's action immediately, providing a better user experience.
-    set({
-      items: get().items.map((item) =>
-        item.id === id ? { ...item, purchased: nextPurchased } : item
-      )
-    });
-  },
-  removeItem: async (id: string) => {
-    set({ error: null });
-    try {
-      const res = await fetch(`/api/items/${id}`, {
-        method: "DELETE"
-      });
-      if (!res.ok) {
-        throw new Error("Failed to remove item");
+    togglePurchased: async (id) => {
+      const previous = get().items.find((item) => item.id === id);
+      if (!previous) return;
+
+      const purchased = !previous.purchased;
+      set({ error: null });
+      replaceItem({ ...previous, purchased, purchasedBy: purchased ? previous.purchasedBy : null });
+
+      try {
+        const { item } = await trackMutation(() =>
+          api<ItemResponse>(`/api/items/${id}`, { method: "PATCH", body: { purchased } })
+        );
+        replaceItem(item); // includes who bought it
+      } catch (error) {
+        replaceItem(previous);
+        handleError(error);
       }
+    },
 
-      // Update the state to remove the item immediately after a successful server response
-      // This ensures that the UI reflects the removal immediately after the server confirms the deletion.
-      set((state) => {
-        return {
-          items: state.items.filter((item) => item.id !== id)
-        };
-      });
-    } catch (error) {
-      set({ error: (error as Error).message });
-    }
-    set({
-      items: get().items.filter((item) => item.id !== id)
-    });
-  },
-  clearPurchased: async () => {
-    set({ error: null });
-    try {
-      const res = await fetch(`/api/items/clear-purchased`, {
-        method: "POST"
-      });
-      if (!res.ok) {
-        throw new Error("Failed to clear purchased items");
+    removeItem: async (id) => {
+      const items = get().items;
+      const index = items.findIndex((item) => item.id === id);
+      if (index === -1) return;
+      const removed = items[index];
+
+      set({ error: null, items: items.filter((item) => item.id !== id) });
+
+      try {
+        await trackMutation(() => api(`/api/items/${id}`, { method: "DELETE" }));
+      } catch (error) {
+        // Put it back where it was
+        set((state) => {
+          const restored = [...state.items];
+          restored.splice(Math.min(index, restored.length), 0, removed);
+          return { items: restored };
+        });
+        handleError(error);
       }
+    },
 
-      // Update the state to remove all purchased items immediately after a successful server response
-      // This ensures that the UI reflects the removal immediately after the server confirms the action.
-      const items = get().items.filter((item) => !item.purchased);
-      set({ items });
-    } catch (error) {
-      set({ error: (error as Error).message });
-    }
-    set({
-      items: get().items.filter((item) => !item.purchased)
-    });
-  }
-}));
+    clearPurchased: async () => {
+      const removed = get().items.filter((item) => item.purchased);
+      if (removed.length === 0) return;
+
+      set((state) => ({ error: null, items: state.items.filter((item) => !item.purchased) }));
+
+      try {
+        await trackMutation(() => api("/api/items/clear-purchased", { method: "POST" }));
+      } catch (error) {
+        set((state) => ({ items: [...state.items, ...removed] }));
+        handleError(error);
+      }
+    },
+
+    reset: () => set(initialState)
+  };
+});

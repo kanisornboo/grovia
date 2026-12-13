@@ -25,7 +25,10 @@ const PendingItemCard = ({ item }: { item: GroceryItem }) => {
             <Text className="text-base font-bold text-card-foreground" numberOfLines={1}>
               {item.name}
             </Text>
-            <Text className="mt-0.5 text-xs text-muted-foreground">{item.category}</Text>
+            <Text className="mt-0.5 text-xs text-muted-foreground" numberOfLines={1}>
+              {item.category}
+              {item.addedBy ? ` · added by ${item.addedBy}` : ""}
+            </Text>
           </View>
 
           <Pressable
