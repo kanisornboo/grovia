@@ -239,7 +239,7 @@ An honest list, so nobody is caught out. Most of these make good first tasks.
 | 2 | **Sync isn't instant.** The list refreshes every 15 seconds while the app is open. | Changes from others can take a few seconds to show up. |
 | 3 | **Email sign-up isn't finished.** The screen isn't linked from anywhere and sends you to a route that doesn't exist (`/(home)`). | Only social sign-in works. That's fine for the family, but the screen should be finished or removed. |
 | 4 | **No automated tests.** | Everything is checked by hand. The store and API routes would be the best place to start. |
-| 5 | **Leftovers from earlier versions.** The package name is still `grocify`, and `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
+| 5 | **Leftovers from earlier versions.** `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
 
 **Recently fixed:** family-only access with checks on every API route, background sync, "added by / bought by", new items showing up straight away, undoing changes that fail to save, and checking names, quantities, categories and priorities on the server.
 

@@ -56,7 +56,7 @@ A few details we cared about:
 
 ## What's next
 
-The big one is an **AI helper for meals**. Instead of typing items one by one, you'd tell it what you want to cook, something like "tacos for four on Friday" or "a healthy dinner with salmon". It would suggest the ingredients, with categories and quantities filled in. You look over the list, change what you like, and add it all in one go. It'll run on our server behind the same family check, so the AI key never ends up inside the app.
+The big one is an **AI helper for meals**. Instead of typing items one by one, you'll just have a conversation with it. Tell it what you feel like eating, something like "tacos for four on Friday" or "a healthy dinner with salmon", and it will come up with the ingredient list for you, with categories and quantities filled in. You look over the list, change what you like, and add it all in one go. It'll run on our server behind the same family check, so the AI key never ends up inside the app.
 
 After that, we'd like changes to show up for everyone instantly, rather than within 15 seconds.
 

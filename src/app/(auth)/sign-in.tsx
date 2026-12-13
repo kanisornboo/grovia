@@ -7,6 +7,7 @@ import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { StatusBar } from "expo-status-bar";
 import { brandPalette } from "@/hooks/useThemeColors";
 import useAuthSocialAuth from "@/hooks/useAuthSocialAuth";
 
@@ -23,6 +24,8 @@ export default function SignInScreen() {
 
   return (
     <View className="flex-1">
+      {/* Light status bar text on the dark-teal background */}
+      <StatusBar style="light" />
       <LinearGradient
         colors={brandPalette.gradient}
         start={{ x: 0.2, y: 0 }}
