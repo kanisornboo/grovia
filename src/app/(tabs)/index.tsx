@@ -9,10 +9,11 @@ import SectionHeader from "@/components/ui/SectionHeader";
 import TabScreenBackground from "../../components/TabScreenBackground";
 import { useGroceryStore } from "@/store/grocery-store";
 import { useCallback, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { useColorScheme } from "nativewind";
 
 export default function ListScreen() {
-  const { items, loadItems } = useGroceryStore();
+  const { items, loadItems, error } = useGroceryStore();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
 
@@ -25,6 +26,13 @@ export default function ListScreen() {
   );
 
   const primaryColor = isDark ? "hsl(184, 65%, 55%)" : "hsl(184, 64%, 42%)";
+
+  // Pick up family members' changes whenever this tab is shown
+  useFocusEffect(
+    useCallback(() => {
+      loadItems({ silent: true });
+    }, [loadItems])
+  );
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -59,6 +67,13 @@ export default function ListScreen() {
         ListHeaderComponent={
           <View style={{ gap: 16, marginBottom: 2 }}>
             <ListHeroCard />
+            {error ? (
+              <View className="rounded-2xl bg-destructive px-4 py-3">
+                <Text className="text-sm font-medium text-destructive-foreground">
+                  Couldn’t save that change: {error}
+                </Text>
+              </View>
+            ) : null}
             <SectionHeader title="Categories" />
             <CategoryFilter value={category} onChange={setCategory} />
             <SectionHeader

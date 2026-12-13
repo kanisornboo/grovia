@@ -3,11 +3,13 @@ import { Text } from "@/components/ui/Text";
 import { useClerk, useUser } from "@clerk/expo";
 
 import Card from "@/components/ui/Card";
+import { useGroceryStore } from "@/store/grocery-store";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { useColorScheme } from "nativewind";
 
 const UserProfile = () => {
   const { signOut } = useClerk();
+  const reset = useGroceryStore((state) => state.reset);
   const { user } = useUser();
   const { colorScheme } = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -31,7 +33,10 @@ const UserProfile = () => {
         </View>
 
         <Pressable
-          onPress={() => signOut()}
+          onPress={async () => {
+            await signOut();
+            reset();
+          }}
           className="size-10 items-center justify-center rounded-full bg-destructive active:bg-destructive/80">
           <FontAwesome6 name="right-from-bracket" size={14} color={destructiveColor} />
         </Pressable>

@@ -1,102 +1,127 @@
-# Grovia — Project Scope
+# Grovia: project scope
 
-> A friendly guide for anyone joining the project: what Grovia is, what it does today, what it deliberately doesn't do, and where the rough edges are.
+> If you're new to the project, start here. It covers what Grovia is, what it does today, what it deliberately doesn't do, and where the rough edges are.
 
 ---
 
 ## What is Grovia?
 
-Grovia is a **mobile grocery list app**. You sign in, add the things you need to buy, and tick them off as you shop. Along the way it shows how far through your list you are and which items are most urgent.
+Grovia is our family's shared grocery list. Everyone signs in, adds what they need, and whoever is at the shop ticks things off. Along the way it shows how much of the list is done and which items are most urgent.
 
-It's built with Expo (React Native), so one codebase runs on **iOS and Android**. The backend lives inside the same project, as Expo Router API routes talking to a Postgres database.
+It's built with Expo (React Native), so the same code runs on iOS and Android. The backend lives in the same project as Expo Router API routes, which talk to a Postgres database.
 
-**In one sentence:** a calm, good-looking shopping list that helps you plan a trip and see your progress while you're in the store.
+In one sentence: one list the whole family shares, so nothing gets forgotten and nothing gets bought twice.
 
 ---
 
 ## Who is it for?
 
-- **Shoppers** who want something nicer than a notes app: grouped by category, sorted by priority, with a clear sense of "how much is left".
-- **Developers** learning or building on a modern Expo stack (Expo Router API routes, NativeWind, Zustand, Drizzle, Clerk).
+- **Our family, first and foremost.** We wanted to stop juggling lists across group chats and sticky notes.
+- **Whoever helps build it.** It's also a nice, small example of a modern Expo setup: Expo Router API routes, NativeWind, Zustand, Drizzle and Clerk.
+
+It isn't meant to be a public product. There's one family and one list.
 
 ---
 
-## What's in scope (what the app does today)
+## What it does today
 
 ### 1. Signing in
-- Sign in with **Google, Apple or GitHub** (via Clerk).
-- Signed-out users are always sent to the sign-in screen; signed-in users go straight to their list.
-- Sign out from the Insights tab.
 
-### 2. List tab: "My Grocery List"
-- A banner showing **progress**: how many items are done, the completion %, and how many are left.
-- **Category chips** (All, Produce, Dairy, Bakery, Pantry, Snacks) that filter the list.
-- Each pending item shows its name, category, priority and quantity, with controls to:
+- You sign in with Google, Apple or GitHub (through Clerk).
+- Only family can get in. The server checks that your *verified* email is in the `FAMILY_EMAILS` setting. If it isn't, you see a "This account isn't on the family list" screen with a button to switch accounts.
+- If you're signed out, you always land on the welcome screen. If you're signed in, you go straight to the list.
+- You can sign out from the Insights tab.
+
+### 2. One shared list that keeps itself up to date
+
+- Everyone works on the same list.
+- The app quietly checks for changes every 15 seconds while it's open, as soon as you come back to it, and whenever you open the List or Insights tab.
+- Each item shows who added it, and once it's bought, who bought it.
+
+### 3. The List tab
+
+- A banner at the top shows progress: how many items are done, the percentage, and how many are left.
+- Category chips (All, Produce, Dairy, Bakery, Pantry, Snacks) filter the list.
+- Each item card lets you:
   - change the quantity (`−` / `+`, from 1 to 99)
   - mark it as bought (✓)
   - delete it (🗑)
-- A collapsible **Completed items** section where you can restore or clear bought items.
-- **Pull to refresh** to reload from the server.
+- Bought items collapse into a *Completed* section, where you can restore them or clear them out.
+- You can pull down to refresh.
+- If a change fails to save, it's undone and a short message explains what happened.
 
-### 3. Planner tab: adding items
-- A quick summary: pending items, urgent (high-priority) items, total units.
-- A form to add an item: **name, quantity, category and priority** (low / medium / high).
+### 4. The Planner tab
 
-### 4. Insights tab: stats at a glance
+- A quick summary: how many items are pending, how many are urgent, and how many units in total.
+- A form for adding an item: name, quantity, category and priority (low, medium or high).
+
+### 5. The Insights tab
+
 - Your profile, with a sign-out button.
-- Totals: all items, pending, completed, completion rate.
-- Breakdown **by category** and **by priority**.
-- A button to clear all completed items at once.
+- Totals: all items, pending, completed, and the completion rate.
+- Breakdowns by category and by priority.
+- A button to clear every completed item at once.
 
-### 5. Look and feel
-- Light and dark mode (follows the phone's setting).
-- A soft **mint / teal** theme: white rounded cards, black action buttons, teal highlights.
-- **Poppins** font throughout.
+### 6. Look and feel
+
+- Light and dark mode, following the phone's setting.
+- A mint and deep-teal theme with white rounded cards. Main buttons are deep teal, with bright-teal highlights and lime badges.
+- The Poppins font throughout.
+- Background glows that drift slowly, and stay still if *Reduce Motion* is on.
 
 ---
 
-## What's out of scope (for now)
+## What it doesn't do (on purpose, for now)
 
-These are things people might expect but that Grovia **does not** do today. They're not bugs, just not built yet:
+People might expect these, but Grovia doesn't do them today. They're not bugs, just not built:
 
-- ❌ Multiple lists (e.g. "Weekly shop" vs "Party")
-- ❌ Sharing a list with family or roommates on purpose (see *Known gaps*: the list is currently shared by accident)
-- ❌ Prices, budgets or store locations
-- ❌ Custom categories (the five categories are fixed)
-- ❌ Offline mode (the app needs a connection to load and save)
-- ❌ Push notifications or reminders
-- ❌ Barcode scanning or product images
-- ❌ Web as a supported target (the web build exists because API routes need it, but the UI is designed for phones)
+- Multiple lists (say, "Weekly shop" and "Party")
+- More than one family or household
+- Prices, budgets or store locations
+- Custom categories (the five are fixed)
+- Working offline (it needs a connection to load and save)
+- Push notifications or reminders
+- Barcode scanning or product photos
+- Web as a proper target (a web build exists because the API needs it, but the screens are designed for phones)
+
+---
+
+## What's coming next
+
+- **An AI helper for meals.** You describe what you want to cook, like "tacos for four on Friday", and it suggests the ingredients with categories and quantities filled in. You check the list, adjust it, and add it all at once. It'll be an API route behind the same family check (`authorizeFamilyMember`), with the AI key kept in the server's environment, never in an `EXPO_PUBLIC_` variable.
+- **Instant updates,** so changes show up for everyone straight away instead of within 15 seconds.
 
 ---
 
 ## How it works (the big picture)
 
-```
+```text
  ┌──────────────┐     ┌─────────────────────┐     ┌──────────────────┐     ┌──────────────┐
  │   Screens    │ ──▶ │  Zustand store      │ ──▶ │  API routes      │ ──▶ │  Neon        │
  │ (src/app)    │ ◀── │  useGroceryStore    │ ◀── │  /api/items/*    │ ◀── │  Postgres    │
  └──────────────┘     └─────────────────────┘     └──────────────────┘     └──────────────┘
-   what you see        holds the list in memory     runs on the server      where items
-                       and calls the API            (Drizzle ORM)           are saved
+   what you see        holds the list and           checks you're family,   where items
+                       calls the API                then uses Drizzle       are saved
 ```
 
-1. A screen calls an action on the store, like `togglePurchased(id)`.
-2. The store calls the matching API route (`PATCH /api/items/:id`).
-3. The API route uses Drizzle to update the database and sends back the result.
-4. The store updates its list and the screens re-render.
+1. A screen calls something on the store, for example `togglePurchased(id)`.
+2. The store calls the matching API route (`PATCH /api/items/:id`) and sends along your Clerk sign-in token.
+3. The route checks the token and that you're on the family list (`src/lib/server/auth.ts`). It checks the input makes sense, then updates the database with Drizzle.
+4. The store updates the list and the screens redraw.
 
-Some actions (ticking an item, deleting) update the screen **immediately** without waiting for the server. That keeps the app feeling snappy.
+Ticking, deleting and changing quantities update the screen straight away, before the server answers, so the app feels quick. If the server says no, the change is undone. Adding an item waits for the server, because the server creates the item and records who added it.
 
 ### API routes
 
-| Method | Route                          | What it does                          |
-| ------ | ------------------------------ | ------------------------------------- |
-| GET    | `/api/items`                   | Get every item (newest first)         |
-| POST   | `/api/items`                   | Add an item                           |
-| PATCH  | `/api/items/:id`               | Change quantity **or** bought status  |
-| DELETE | `/api/items/:id`               | Delete an item                        |
-| POST   | `/api/items/clear-purchased`   | Delete all bought items               |
+Every route needs `Authorization: Bearer <Clerk session token>` from a family member. Without one you get `401` (not signed in); with a non-family account you get `403` (not on the family list).
+
+| Method | Route | What it does |
+| --- | --- | --- |
+| GET | `/api/items` | Get every item, newest first |
+| POST | `/api/items` | Add an item (records who added it) |
+| PATCH | `/api/items/:id` | Change the quantity **or** the bought status (records who bought it) |
+| DELETE | `/api/items/:id` | Delete an item |
+| POST | `/api/items/clear-purchased` | Delete all bought items |
 
 ---
 
@@ -104,120 +129,130 @@ Some actions (ticking an item, deleting) update the screen **immediately** witho
 
 There's one table, `grocery_items`:
 
-| Field        | What it means                                      |
-| ------------ | -------------------------------------------------- |
-| `id`         | A unique ID (UUID)                                 |
-| `name`       | What to buy, e.g. "Bananas"                        |
-| `category`   | Produce, Dairy, Bakery, Pantry or Snacks           |
-| `quantity`   | How many (always at least 1)                       |
-| `purchased`  | `true` once it's been bought                       |
-| `priority`   | low, medium or high                                |
-| `updated_at` | When it last changed (used for sorting)            |
+| Field | What it means |
+| --- | --- |
+| `id` | A unique ID |
+| `name` | What to buy, e.g. "Bananas" (up to 100 characters) |
+| `category` | Produce, Dairy, Bakery, Pantry or Snacks |
+| `quantity` | How many, from 1 to 99 |
+| `purchased` | `true` once it's been bought |
+| `priority` | low, medium or high |
+| `added_by` | First name of whoever added it |
+| `purchased_by` | First name of whoever bought it (empty until then) |
+| `updated_at` | When it last changed (used for sorting) |
+
+The allowed categories, priorities and limits live in `src/lib/grocery-constants.ts`, and both the app and the API use them.
 
 ---
 
-## Tech stack (and why)
+## What it's built with (and why)
 
-| Tool                     | What it's used for                     | Why we picked it                                           |
-| ------------------------ | -------------------------------------- | ---------------------------------------------------------- |
-| **Expo SDK 58**          | The app framework                      | One codebase for iOS and Android, easy builds              |
-| **Expo Router**          | Screens *and* API routes               | File-based routing; the backend lives in the same project   |
-| **NativeWind 4**         | Styling (Tailwind classes)             | Fast to style, with theme colors in one place               |
-| **Zustand**              | App state                              | Tiny and simple, no boilerplate                             |
-| **Drizzle ORM**          | Database queries                       | Type-safe SQL that reads like SQL                           |
-| **Neon (Postgres)**      | The database                           | Serverless Postgres, works well from API routes             |
-| **Clerk**                | Sign-in                                | Social login without building auth ourselves                |
-| **Reanimated**           | Small animations (priority pulse)      | Smooth, runs on the UI thread                               |
-| **lucide / FontAwesome** | Icons                                  | Clean, consistent icon sets                                 |
+| Tool | What it's for | Why we picked it |
+| --- | --- | --- |
+| Expo SDK 58 | The app framework | One codebase for iOS and Android, with easy builds |
+| Expo Router | Screens *and* API routes | File-based routing, and the backend lives in the same project |
+| NativeWind 4 | Styling with Tailwind classes | Quick to style, with theme colors in one place |
+| Zustand | App state | Small and simple |
+| Drizzle ORM | Database queries | Type-safe, and it reads like SQL |
+| Neon (Postgres) | The database | Serverless Postgres that works well from API routes |
+| Clerk | Sign-in (`@clerk/expo` in the app, `@clerk/backend` on the server) | Social login without building auth ourselves |
+| Reanimated | Animations (moving backgrounds, the floating cart, the priority pulse) | Smooth, because it runs on the UI thread |
+| lucide / FontAwesome | Icons | Clean, consistent icon sets |
 
 ---
 
 ## Where things live
 
-```
+```text
 src/
-├── app/                  Screens and API routes (Expo Router)
-│   ├── (auth)/           Sign-in and sign-up
-│   ├── (tabs)/           List (index), Planner, Insights
-│   └── api/items/        Backend routes
+├── app/                      Screens and API routes (Expo Router)
+│   ├── (auth)/               Welcome / sign-in, and an unfinished email sign-up
+│   ├── (tabs)/               List (index), Planner, Insights
+│   └── api/items/            The API for grocery items
 ├── components/
-│   ├── ui/               Shared building blocks: Card, Text, SectionHeader, gradients
-│   ├── list/             List-tab pieces (item card, category chips, progress banner…)
-│   ├── planner/          Planner-tab pieces
-│   └── insights/         Insights-tab pieces
-├── hooks/                useThemeColors, useAuthSocialAuth
-├── lib/server/db/        Database schema, connection and queries
-└── store/                useGroceryStore (Zustand)
+│   ├── ui/                   Shared pieces: Card, Text, SectionHeader, AnimatedGlow
+│   ├── auth/                 Welcome cart illustration, "not on the family list" screen
+│   ├── list/                 Item cards, category chips, progress banner
+│   ├── planner/              The add-item form
+│   └── insights/             Stats sections, profile
+├── hooks/                    useThemeColors, useLiveSync, useAuthSocialAuth
+├── lib/
+│   ├── grocery-constants.ts  Allowed categories, priorities and limits
+│   └── server/
+│       ├── auth.ts           The family check (authorizeFamilyMember)
+│       └── db/               Schema, connection and queries
+└── store/                    useGroceryStore (Zustand)
 
-global.css                Theme colors (light and dark) as CSS variables
-tailwind.config.js        Maps those colors and Poppins weights to Tailwind classes
+global.css                    Theme colors for light and dark mode
+tailwind.config.js            Color names and Poppins font weights
+docs/deployment.md            How to get the app onto the family's phones
 ```
 
 ---
 
-## Design system: the short version
+## Design, in short
 
-- **Colors** live in `global.css` as CSS variables. Use Tailwind classes such as `bg-card`, `text-foreground`, `bg-brand` and `bg-primary`. Don't hardcode hex values.
-  - `primary` = deep teal (main action buttons; pale mint in dark mode)
-  - `brand` = bright teal (selected chips, progress, links)
-  - `highlight` = pale lime (badges and "items left" pills)
-  - `mint`, `sky`, `peach`, `lavender`, `yellow`, `pink` = pastel category and stat colors
-- The signature **deep-teal gradient** (welcome screen, List banner, splash) lives in `brandPalette` in `src/hooks/useThemeColors.ts`.
-- Where a class can't be used (icon colors, gradients, shadows), get the value from **`useThemeColors()`**. Keep it in step with `global.css`.
-- **Backgrounds move.** Glows drift slowly via `<AnimatedGlow>`. They stay still when the phone's "Reduce Motion" setting is on.
-- **Text:** import `Text` from `@/components/ui/Text`, **not** from `react-native`. That's what gives you the Poppins font. Set weight with `font-medium`, `font-semibold` or `font-bold`, never `fontWeight`.
-- **Surfaces:** wrap content in `<Card>` for the rounded white card with a soft shadow.
+- Colors live in `global.css`. Use the Tailwind names (`bg-card`, `text-foreground`, `bg-brand`, `bg-primary` and so on), never hex values.
+  - `primary` is deep teal, for main buttons (pale mint in dark mode)
+  - `brand` is bright teal, for selected chips, progress and links
+  - `highlight` is pale lime, for badges and the "items left" pill
+  - `mint`, `sky`, `peach`, `lavender`, `yellow` and `pink` are the pastel category and stat colors
+- The deep-teal gradient (welcome screen, List banner, splash screen) is `brandPalette` in `src/hooks/useThemeColors.ts`.
+- When a class won't work (icon colors, gradients, shadows), take the value from `useThemeColors()`, and keep it in step with `global.css`.
+- Moving background glows come from `<AnimatedGlow>`.
+- For text, import `Text` from `@/components/ui/Text`, not from `react-native`. That's what gives you Poppins. Set weight with `font-medium`, `font-semibold` or `font-bold`, never `fontWeight`.
+- For cards, wrap content in `<Card>`.
 
 ---
 
 ## Getting started
 
-1. **Install:** `npm install`
-2. **Environment:** create a `.env` file with:
-   - `DATABASE_URL`: your Neon Postgres connection string
-   - `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`: your Clerk publishable key
+1. Install: `npm install`
+2. Copy `.env.example` to `.env` and fill in:
+   - `DATABASE_URL`: the Neon connection string
+   - `CLERK_SECRET_KEY`: the Clerk secret key (server only)
+   - `FAMILY_EMAILS`: comma-separated emails of people allowed in
+   - `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY`: the Clerk publishable key
 
-   Ask a teammate for the values. **Never commit real secrets.**
-3. **Database:** `npm run database:push` creates the table; `npm run seed:grocery` adds sample items.
-4. **Run:** `npx expo start` (add `-c` after changing Tailwind or theme files).
+   Ask whoever looks after the app for the values. `.env` is ignored by git, so never commit real secrets.
+3. Database: `npm run database:push` creates or updates the table (run it again after schema changes). `npm run seed:grocery` adds some sample items.
+4. Run: `npx expo run:ios` (or `run:android`) the first time, then `npx expo start -c`.
 
-Before opening a PR, run:
+Before opening a pull request, run:
 
 ```bash
 npx expo lint
 npx tsc --noEmit
 ```
 
-**Heads-up:** Expo changes a lot between SDK versions. Check the SDK 58 docs (https://docs.expo.dev/versions/v58.0.0/) rather than trusting older tutorials. Always add packages with `npx expo install`, not `npm install`.
+One heads-up: Expo changes a lot between SDK versions. Check the [SDK 58 docs](https://docs.expo.dev/versions/v58.0.0/) rather than trusting older tutorials, and add packages with `npx expo install`, not `npm install`.
 
 ---
 
 ## Known gaps and rough edges
 
-An honest list, so nobody is surprised. These are good first tasks.
+An honest list, so nobody is caught out. Most of these make good first tasks.
 
-| # | What                                                                 | Why it matters                                                                   |
-| - | -------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| 1 | **Items aren't tied to a user.** Everyone who signs in sees the same list, and the API doesn't check who's calling. | Biggest gap. Needs a `user_id` column and auth checks in the API routes. |
-| 2 | **A new item doesn't appear until you refresh.** The API returns `items`, but the app reads `item`. | Confusing right after adding something. |
-| 3 | **The screen can drift from the database.** Ticking or deleting updates the screen even if the server call fails, with no undo. | The list can show something the database doesn't have. |
-| 4 | **Sign-up isn't finished.** The sign-up screen isn't linked from sign-in, "Create a Free Account" does nothing yet, and it redirects to a route that doesn't exist (`/(home)`). | Only social login works today. |
-| 5 | **The API doesn't validate category or priority.** Any text is accepted. | Bad data could break the category and priority views. |
-| 6 | **No automated tests.**                                              | Changes are checked by hand.                                                     |
-| 7 | **Leftovers from earlier versions.** The package name is still `grocify`, the splash screen is the old blue, the README is Expo boilerplate, and `example/` and `components/nativewindui/` show lint/type errors. | Housekeeping. |
+| # | What | Why it matters |
+| --- | --- | --- |
+| 1 | **Deploying takes manual steps.** Someone has to deploy the API, set `origin` in `app.json`, and build for the family's phones. | Until then it only runs in development. The steps are in [docs/deployment.md](docs/deployment.md). |
+| 2 | **Sync isn't instant.** The list refreshes every 15 seconds while the app is open. | Changes from others can take a few seconds to show up. |
+| 3 | **Email sign-up isn't finished.** The screen isn't linked from anywhere and sends you to a route that doesn't exist (`/(home)`). | Only social sign-in works. That's fine for the family, but the screen should be finished or removed. |
+| 4 | **No automated tests.** | Everything is checked by hand. The store and API routes would be the best place to start. |
+| 5 | **Leftovers from earlier versions.** The package name is still `grocify`, and `example/` and `components/nativewindui/` have lint and type errors. | Just housekeeping. |
 
----
-
-## Possible next steps
-
-Roughly in order of value:
-
-1. Per-user lists (fixes gap #1).
-2. Fix the add-item response, and roll back the screen when a server call fails (gaps #2 and #3).
-3. Finish email sign-up, or remove it.
-4. Basic tests for the store and API routes.
-5. Nice-to-haves: shared lists, editing an item's name or category, offline support.
+**Recently fixed:** family-only access with checks on every API route, background sync, "added by / bought by", new items showing up straight away, undoing changes that fail to save, and checking names, quantities, categories and priorities on the server.
 
 ---
 
-*Questions? Start with `CLAUDE.md` for architecture notes, or ask in the team channel.*
+## What we'd do next
+
+1. Deploy it for the family, following [docs/deployment.md](docs/deployment.md) (gap #1).
+2. Build the AI meal helper (see *What's coming next*).
+3. Add tests for the store and API routes (gap #4).
+4. Finish or remove email sign-up (gap #3), and tidy up the leftovers (gap #5).
+5. Nice-to-haves: instant updates, editing an item's name or category, offline support.
+
+---
+
+*Questions? `CLAUDE.md` has more technical notes. Otherwise, just ask whoever looks after the app.*

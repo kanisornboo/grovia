@@ -1,60 +1,81 @@
+import { MAX_QUANTITY, MIN_QUANTITY } from "@/lib/grocery-constants";
 import {
   deleteGroceryItem,
   setGroceryItemPurchased,
   setGroceryItemQuantity
 } from "@/lib/server/db/db-actions";
 
-/**
- *
- * @param _request The HTTP request object.
- * @param param1 The route parameters containing the ID of the grocery item to delete.
- * @returns A JSON response containing the deleted item ID or an error message if the operation fails.
- */
-export async function DELETE(_request: Request, { id }: { id: string }) {
+import { authorizeFamilyMember } from "@/lib/server/auth";
+
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
+const notFound = () => Response.json({ error: "Grocery item not found" }, { status: 404 });
+
+/** DELETE /api/items/:id */
+export async function DELETE(request: Request, { id }: { id: string }) {
+  const auth = await authorizeFamilyMember(request);
+  if ("response" in auth) return auth.response;
+
   try {
-    await deleteGroceryItem(id);
-    return Response.json({ id }); // Return the deleted item ID as JSON response
+    const deleted = await deleteGroceryItem(id);
+    if (!deleted) return notFound();
+    return Response.json({ id });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: `Failed to delete grocery item: ${message}` }), {
-      status: 500
-    });
+    console.error(error);
+    return Response.json(
+      { error: `Failed to delete grocery item: ${errorMessage(error)}` },
+      { status: 500 }
+    );
   }
 }
 
 /**
- *
- * @param request The HTTP request object containing the update data.
- * @param param1 The route parameters containing the ID of the grocery item to update.
- * @returns A JSON response containing the updated item or an error message if the operation fails.
+ * PATCH /api/items/:id
+ * Body is either { "quantity": 3 } or { "purchased": true }.
+ * Marking an item bought records who bought it.
  */
 export async function PATCH(request: Request, { id }: { id: string }) {
+  const auth = await authorizeFamilyMember(request);
+  if ("response" in auth) return auth.response;
+
+  let body: Record<string, unknown>;
   try {
-    // Parse the request body as JSON
-    // Extract the JSON body from the request
-    const body = await request.json();
+    body = await request.json();
+  } catch {
+    return Response.json({ error: "Request body must be JSON" }, { status: 400 });
+  }
 
-    // Determine whether to update the quantity or set the purchased status based on the request body
-    // If the request body contains a quantity, update the quantity
-    // Otherwise, set the purchased status based on the request body
-    // Update the item based on the request body
-    // e.g { "quantity": 5 } or { "purchased": true }
-    const item = body.quantity
-      ? await setGroceryItemQuantity(id, body.quantity)
-      : await setGroceryItemPurchased(id, body.purchased ?? true);
-
-    // If the item was not found, return a 404 response
-    if (!item) {
-      return new Response(JSON.stringify({ error: `Grocery item not found` }), {
-        status: 404
-      });
+  try {
+    if ("quantity" in body) {
+      const { quantity } = body;
+      if (
+        typeof quantity !== "number" ||
+        !Number.isInteger(quantity) ||
+        quantity < MIN_QUANTITY ||
+        quantity > MAX_QUANTITY
+      ) {
+        return Response.json(
+          { error: `Quantity must be a whole number from ${MIN_QUANTITY} to ${MAX_QUANTITY}` },
+          { status: 400 }
+        );
+      }
+      const item = await setGroceryItemQuantity(id, quantity);
+      return item ? Response.json({ item }) : notFound();
     }
 
-    return Response.json({ item });
+    if (typeof body.purchased === "boolean") {
+      const item = await setGroceryItemPurchased(id, body.purchased, auth.member.name);
+      return item ? Response.json({ item }) : notFound();
+    }
+
+    return Response.json(
+      { error: 'Send either { "quantity": number } or { "purchased": boolean }' },
+      { status: 400 }
+    );
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return new Response(JSON.stringify({ error: `Failed to update grocery item: ${message}` }), {
-      status: 500
-    });
+    console.error(error);
+    return Response.json(
+      { error: `Failed to update grocery item: ${errorMessage(error)}` },
+      { status: 500 }
+    );
   }
 }

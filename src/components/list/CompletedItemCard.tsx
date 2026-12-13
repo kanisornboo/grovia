@@ -29,7 +29,10 @@ const CompletedItemRow = ({ item }: { item: GroceryItem }) => {
         <Text className="text-base text-muted-foreground line-through">{item.name}</Text>
         <View className="flex-row items-center gap-1 mt-0.5">
           {IconComponent ? <IconComponent size={11} color={mutedColor} /> : null}
-          <Text className="text-xs text-muted-foreground">{item.category}</Text>
+          <Text className="text-xs text-muted-foreground" numberOfLines={1}>
+            {item.category}
+            {item.purchasedBy ? ` · bought by ${item.purchasedBy}` : ""}
+          </Text>
         </View>
       </View>
 

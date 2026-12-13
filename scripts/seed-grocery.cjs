@@ -1,11 +1,12 @@
 const { neon } = require("@neondatabase/serverless");
 const crypto = require("node:crypto");
 
-const databaseUrl =
-  "postgresql://neondb_owner:npg_C1uLs5EkAzhg@ep-bold-hall-bdnrzvt0-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+require("dotenv/config");
+
+const databaseUrl = process.env.DATABASE_URL;
 
 if (!databaseUrl) {
-  throw new Error("DATABASE_URL is required. Example: DATABASE_URL=... npm run seed:grocery");
+  throw new Error("DATABASE_URL is required. Add it to .env (see .env.example).");
 }
 
 const sql = neon(databaseUrl);
@@ -32,6 +33,8 @@ async function seed() {
       quantity INTEGER NOT NULL DEFAULT 1,
       purchased BOOLEAN NOT NULL DEFAULT FALSE,
       priority TEXT NOT NULL DEFAULT 'medium',
+      added_by TEXT,
+      purchased_by TEXT,
       updated_at BIGINT NOT NULL
     )
   `;

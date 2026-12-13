@@ -4,11 +4,19 @@
 
 **Plan your list. Shop with ease.**
 
-A calm, good-looking grocery list app for iOS and Android. Add what you need by category and priority, tick items off as you shop, and see your progress at a glance.
-
-Built with Expo SDK 58 · React Native 0.88 · Expo Router · NativeWind · Zustand · Drizzle + Neon · Clerk
+Our family's shared grocery list, for iOS and Android.
 
 </div>
+
+---
+
+## Why we made this
+
+Our shopping lists used to live everywhere: a group chat, a note on someone's phone, the back of an envelope on the fridge. Someone would always come home without the milk, or with a second bag of rice we didn't need.
+
+So we built Grovia. There's one list, and everyone in the family can add to it. Whoever happens to be at the shop ticks things off as they go, and the rest of us can see what's been bought and what's still missing.
+
+It's a small app made for us, not a product. If you're reading this because you're helping out with it, welcome!
 
 ---
 
@@ -23,161 +31,185 @@ Built with Expo SDK 58 · React Native 0.88 · Expo Router · NativeWind · Zust
   -->
 </p>
 
-<p align="center"><sub>Welcome screen (iOS)</sub></p>
+<p align="center"><sub>The welcome screen on iOS</sub></p>
 
 ---
 
-## Features
+## What it does
 
-- **Sign in** with Google, Apple or GitHub (Clerk)
-- **List:** a progress banner, category filter chips, and item cards with a quantity stepper, priority label and one-tap "bought" button. Bought items move into a collapsible *Completed* section.
-- **Planner:** add items with a name, quantity, category (Produce, Dairy, Bakery, Pantry, Snacks) and priority (low / medium / high)
-- **Insights:** totals, completion rate, and breakdowns by category and priority; clear all completed items at once
-- **Design:** a mint and deep-teal theme with light and dark mode, the Poppins font, and softly animated backgrounds that stay still when *Reduce Motion* is on
+You sign in with Google, Apple or GitHub. Only people on the family list can get in. Anyone else gets a polite "this account isn't on the family list" screen.
 
-For what's in and out of scope, plus known gaps, see **[project-scope.md](project-scope.md)**.
+Once you're in, there are three tabs:
+
+- **List** is the shopping list itself. It shows how much of the list is done, lets you filter by category, and has a card for each item with its quantity and priority. Tap the tick when you've bought something and it moves down to *Completed*.
+- **Planner** is where you add things: a name, how many, a category (Produce, Dairy, Bakery, Pantry or Snacks) and how urgent it is.
+- **Insights** shows a few numbers about the list, like how many items are left and what's in each category. You can also clear out everything that's been bought.
+
+A few details we cared about:
+
+- Each item shows who added it, and once it's bought, who bought it.
+- The list keeps itself up to date. It checks for changes every 15 seconds while the app is open, and again whenever you come back to it.
+- If something fails to save (say the Wi-Fi drops mid-tap), the change is undone and you'll see a short message, so the list never lies to you.
+- It has a light and dark mode, and the backgrounds move gently. If you've turned on *Reduce Motion* on your phone, they stay still.
 
 ---
 
-## Tech stack
+## What's next
 
-| Area | Tool |
+The big one is an **AI helper for meals**. Instead of typing items one by one, you'd tell it what you want to cook, something like "tacos for four on Friday" or "a healthy dinner with salmon". It would suggest the ingredients, with categories and quantities filled in. You look over the list, change what you like, and add it all in one go. It'll run on our server behind the same family check, so the AI key never ends up inside the app.
+
+After that, we'd like changes to show up for everyone instantly, rather than within 15 seconds.
+
+## Things that aren't done yet
+
+- Getting it onto everyone's phones still takes some manual setup. The steps are in [docs/deployment.md](docs/deployment.md).
+- Sync isn't instant. Changes from others take up to about 15 seconds to appear.
+- There are no automated tests yet.
+
+The longer list, with a bit more detail, is in [project-scope.md](project-scope.md#known-gaps-and-rough-edges).
+
+---
+
+## How it's built
+
+| Part | What we use |
 | --- | --- |
-| App framework | [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), React Native 0.88, React 19 |
-| Navigation & API | [Expo Router](https://docs.expo.dev/router/introduction/) (screens and `+api.ts` routes) |
+| App | [Expo SDK 58](https://docs.expo.dev/versions/v58.0.0/), React Native 0.88, React 19 |
+| Screens and API | [Expo Router](https://docs.expo.dev/router/introduction/) (the backend lives in the same project as `+api.ts` routes) |
 | Styling | [NativeWind 4](https://www.nativewind.dev/) (Tailwind CSS) |
 | State | [Zustand](https://zustand.docs.pmnd.rs/) |
-| Database | [Drizzle ORM](https://orm.drizzle.team/) + [Neon](https://neon.tech/) Postgres |
-| Auth | [Clerk](https://clerk.com/) |
+| Database | [Drizzle ORM](https://orm.drizzle.team/) with [Neon](https://neon.tech/) Postgres |
+| Sign-in | [Clerk](https://clerk.com/) (`@clerk/expo` in the app, `@clerk/backend` on the server) |
 | Animation | [Reanimated](https://docs.swmansion.com/react-native-reanimated/) |
 
+When you do something in the app, the screen asks the store (`useGroceryStore`), and the store calls an API route under `/api/items`. Each call carries your Clerk sign-in token. The route checks that you're on the family list, then reads or writes the database with Drizzle. [project-scope.md](project-scope.md#how-it-works-the-big-picture) has a diagram and the full list of routes.
+
 ---
 
-## Getting started
+## Running it yourself
 
-### 1. Prerequisites
+### What you'll need
 
-- Node.js (LTS) and npm
-- Xcode (for iOS) and/or Android Studio (for Android)
+- Node.js (an LTS version) and npm
+- Xcode for iOS, and/or Android Studio for Android
 - A [Neon](https://neon.tech/) Postgres database
-- A [Clerk](https://clerk.com/) application with the **Google, Apple and GitHub** social connections enabled
+- A [Clerk](https://clerk.com/) app with Google, Apple and GitHub sign-in turned on
 
-### 2. Install
+### Setup
 
-```bash
-npm install
-```
+1. Install the dependencies:
 
-> Add new packages with `npx expo install <package>` (not `npm install`), so you get versions that work with SDK 58.
+   ```bash
+   npm install
+   ```
 
-### 3. Environment variables
+   If you add packages later, use `npx expo install <package>` rather than `npm install`. It picks versions that work with SDK 58.
 
-Create a `.env` file in the project root:
+2. Copy `.env.example` to `.env` and fill it in:
 
-```bash
-DATABASE_URL=postgresql://...            # Neon connection string
-EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_... # Clerk publishable key
-```
+   ```bash
+   DATABASE_URL=postgresql://...            # Neon connection string (server only)
+   CLERK_SECRET_KEY=sk_...                  # lets the server check sign-ins (server only)
+   FAMILY_EMAILS=mum@example.com,dad@...    # who's allowed in (server only)
+   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_... # Clerk's public key, bundled into the app
+   ```
 
-Never commit real secrets.
+   `.env` is ignored by git, so your secrets stay on your machine. If `CLERK_SECRET_KEY` or `FAMILY_EMAILS` is missing, the server turns every request away. That's on purpose: we'd rather it break loudly than let strangers in.
 
-### 4. Database
+3. Set up the database:
 
-```bash
-npm run database:push   # create the grocery_items table (Drizzle)
-npm run seed:grocery    # optional: add 10 sample items
-```
+   ```bash
+   npm run database:push   # creates or updates the grocery_items table
+   npm run seed:grocery    # optional: adds 10 sample items
+   ```
 
-> ⚠️ `scripts/seed-grocery.cjs` doesn't read `.env` yet. Point it at your own database before running it.
+   Run `database:push` again whenever the schema changes.
 
-### 5. Run the app
+4. Build and run the app. Grovia uses some native modules (Clerk's native components and `expo-dev-client`), so it needs a development build. Expo Go won't work:
 
-Grovia uses native modules (Clerk native components, `expo-dev-client`), so run it as a **development build** rather than in Expo Go:
+   ```bash
+   npx expo run:ios       # or: npx expo run:android
+   ```
 
-```bash
-npx expo run:ios       # or: npx expo run:android
-```
+   After the first build, you only need the dev server:
 
-After the first build, start the dev server with:
+   ```bash
+   npx expo start -c      # -c clears the style cache, handy after theme changes
+   ```
 
-```bash
-npx expo start -c      # -c clears the style cache; use it after theme/Tailwind changes
-```
+### Putting it on the family's phones
 
----
-
-## Scripts
-
-| Command                   | What it does                                  |
-| ------------------------- | --------------------------------------------- |
-| `npx expo start`          | Start the dev server                          |
-| `npm run ios` / `android` | Build and run a development build             |
-| `npm run lint`            | Lint with ESLint (`expo lint`)                |
-| `npx tsc --noEmit`        | Type-check                                    |
-| `npm run database:push`   | Push the Drizzle schema to the database       |
-| `npm run seed:grocery`    | Seed sample grocery items                     |
-| `npx expo-doctor`         | Diagnose dependency/config issues             |
-
-Run **lint and type-check** before opening a pull request.
+A real install needs the API deployed somewhere and the app pointed at it. [docs/deployment.md](docs/deployment.md) walks through it step by step.
 
 ---
 
-## Project structure
+## Useful commands
+
+| Command | What it does |
+| --- | --- |
+| `npx expo start` | Start the dev server |
+| `npm run ios` / `npm run android` | Build and run a development build |
+| `npm run lint` | Lint the code |
+| `npx tsc --noEmit` | Check types |
+| `npm run database:push` | Push the Drizzle schema to the database |
+| `npm run seed:grocery` | Add sample items |
+| `npx expo-doctor` | Look for dependency or config problems |
+
+Please run the lint and type checks before opening a pull request.
+
+---
+
+## Finding your way around
 
 ```text
 src/
 ├── app/                  Screens and API routes (Expo Router)
 │   ├── (auth)/           Welcome / sign-in and sign-up
 │   ├── (tabs)/           List (index), Planner, Insights
-│   └── api/items/        REST routes for grocery items
+│   └── api/items/        The API for grocery items
 ├── components/
-│   ├── ui/               Card, Text, SectionHeader, AnimatedGlow, gradients
-│   ├── auth/ list/ planner/ insights/   Screen-specific pieces
-├── hooks/                useThemeColors, useAuthSocialAuth
-├── lib/server/db/        Drizzle schema, client and queries
+│   ├── ui/               Shared pieces: Card, Text, SectionHeader, AnimatedGlow
+│   └── auth/ list/ planner/ insights/   Pieces for each screen
+├── hooks/                useThemeColors, useLiveSync, useAuthSocialAuth
+├── lib/
+│   ├── grocery-constants.ts   Allowed categories and priorities
+│   └── server/           Family check (auth.ts) and the database layer (db/)
 └── store/                useGroceryStore (Zustand)
 
-global.css                Theme colors (light and dark) as CSS variables
-tailwind.config.js        Color tokens and Poppins font weights
+global.css                Theme colors for light and dark mode
+tailwind.config.js        Color names and Poppins font weights
 ```
 
-**How data flows:** screen → `useGroceryStore` → `/api/items/*` → Drizzle → Neon. See [project-scope.md](project-scope.md#how-it-works-the-big-picture) for the full picture and API table.
+### A few house rules for the UI
 
----
-
-## Design system in 30 seconds
-
-- **Colors:** use Tailwind tokens, not hex values.
-  - `bg-primary` = deep teal (main actions)
-  - `bg-brand` = bright teal (selection, progress)
-  - `bg-highlight` = lime (badges)
-  - `bg-card`, `text-foreground`, `text-muted-foreground` = surfaces and text
-- **Text:** import `Text` from `@/components/ui/Text` (it renders Poppins). Set weight with `font-medium`, `font-semibold` or `font-bold`.
-- **Surfaces:** wrap content in `<Card>` for the rounded white card with a soft shadow.
-- **Raw values** (icon colors, gradients, shadows): use `useThemeColors()` / `brandPalette`.
+- Use the color names (`bg-primary`, `bg-brand`, `bg-highlight`, `bg-card`, `text-foreground`, `text-muted-foreground`), not hex values.
+- Import `Text` from `@/components/ui/Text`, not from `react-native`. That's what gives you the Poppins font. Set weight with `font-medium`, `font-semibold` or `font-bold`.
+- Wrap content in `<Card>` for the rounded white card with the soft shadow.
+- When you need a raw color value (for an icon or a gradient), get it from `useThemeColors()` or `brandPalette`.
 
 ---
 
 ## Updating screenshots
 
-Screenshots live in `docs/screenshots/`. With the app running on an iOS simulator:
+Screenshots live in `docs/screenshots/`. With the app open on an iOS simulator:
 
 ```bash
 xcrun simctl status_bar booted override --time "9:41" --batteryState charged --batteryLevel 100
 xcrun simctl io booted screenshot docs/screenshots/list.png
 xcrun simctl status_bar booted clear
-sips -Z 1100 docs/screenshots/list.png    # keep files small
+sips -Z 1100 docs/screenshots/list.png    # shrink it so the repo stays small
 ```
 
-Then uncomment the matching `<img>` line in the Screenshots section above. Avoid capturing personal details; the Insights tab shows the signed-in user's name and email.
+Then uncomment the matching `<img>` line in the Screenshots section. Watch out for personal details: the Insights tab shows the signed-in person's name and email.
 
 ---
 
-## Further reading
+## More reading
 
-- [project-scope.md](project-scope.md): scope, architecture, design system and known gaps
-- [CLAUDE.md](CLAUDE.md): conventions for AI-assisted development
-- [Expo SDK 58 docs](https://docs.expo.dev/versions/v58.0.0/): Expo changes between SDKs, so check the versioned docs
+- [project-scope.md](project-scope.md): what's in and out of scope, how it works, and known gaps
+- [docs/deployment.md](docs/deployment.md): getting Grovia onto the family's phones
+- [CLAUDE.md](CLAUDE.md): notes for AI-assisted development
+- [Expo SDK 58 docs](https://docs.expo.dev/versions/v58.0.0/): Expo changes a lot between versions, so check these rather than older tutorials
 
 ## License
 

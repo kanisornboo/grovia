@@ -34,35 +34,27 @@ const PlannerFormCard = () => {
     const numericValue = parseInt(value, 10);
 
     // Update the quantity state with a valid number, defaulting to 1 if the input is invalid
-    setQuantity(isNaN(numericValue) ? "1" : numericValue.toString());
+    setQuantity(isNaN(numericValue) ? "1" : Math.min(99, Math.max(1, numericValue)).toString());
   };
 
   const handleAddItem = async () => {
-    try {
-      if (canCreate) {
-        console.log({
-          name,
-          quantity,
-          category,
-          priority
-        });
-        await addItems({ name: name.trim(), quantity: parseInt(quantity, 10), category, priority });
+    if (!canCreate) return;
 
-        Alert.alert("Success", "Item added successfully");
+    const created = await addItems({
+      name: name.trim(),
+      quantity: parseInt(quantity, 10),
+      category,
+      priority
+    });
 
-        // reset the form fields after successfully adding an item
-        setName("");
-        setQuantity("1");
-        setCategory("Produce");
-        setPriority("medium");
-      }
-    } catch (error) {
-      console.error("Failed to add item:", error);
-      setName("");
-      setQuantity("1");
-      setCategory("Produce");
-      setPriority("medium");
-    }
+    // On failure the store sets `error` (shown below) and we keep what was typed
+    if (!created) return;
+
+    Alert.alert("Added", `${created.name} is on the family list`);
+    setName("");
+    setQuantity("1");
+    setCategory("Produce");
+    setPriority("medium");
   };
 
   return (
