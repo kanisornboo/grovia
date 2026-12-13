@@ -5,9 +5,15 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      // React Native uses only the first family and can't pick a weight inside a
+      // custom font, so every Poppins weight is its own family (names match the
+      // fonts loaded by useFonts in src/app/_layout.tsx).
       fontFamily: {
-        sans: ["Poppins", "System"],
-        poppins: ["Poppins"]
+        sans: ["Poppins_400Regular"],
+        poppins: ["Poppins_400Regular"],
+        "poppins-medium": ["Poppins_500Medium"],
+        "poppins-semibold": ["Poppins_600SemiBold"],
+        "poppins-bold": ["Poppins_700Bold"]
       },
       colors: {
         background: "hsl(var(--background) / <alpha-value>)",
@@ -36,6 +42,15 @@ module.exports = {
         border: "hsl(var(--border) / <alpha-value>)",
         input: "hsl(var(--input) / <alpha-value>)",
         ring: "hsl(var(--ring) / <alpha-value>)",
+        brand: {
+          DEFAULT: "hsl(var(--brand) / <alpha-value>)",
+          foreground: "hsl(var(--brand-foreground) / <alpha-value>)",
+          soft: "hsl(var(--brand-soft) / <alpha-value>)"
+        },
+        highlight: {
+          DEFAULT: "hsl(var(--highlight) / <alpha-value>)",
+          foreground: "hsl(var(--highlight-foreground) / <alpha-value>)"
+        },
         success: {
           DEFAULT: "hsl(var(--success) / <alpha-value>)"
         },
@@ -79,5 +94,22 @@ module.exports = {
       }
     }
   },
-  plugins: []
+  // font-normal / font-medium / font-semibold / font-bold switch the Poppins
+  // file instead of setting fontWeight (a synthetic weight on top of a custom
+  // font renders faux-bold on Android). Order matters: later rules win, so a
+  // weight class overrides the font-normal default applied by ui/Text.
+  corePlugins: {
+    fontWeight: false
+  },
+  plugins: [
+    ({ addUtilities }) => {
+      addUtilities({
+        ".font-normal": { fontFamily: "Poppins_400Regular" },
+        ".font-medium": { fontFamily: "Poppins_500Medium" },
+        ".font-semibold": { fontFamily: "Poppins_600SemiBold" },
+        ".font-bold": { fontFamily: "Poppins_700Bold" },
+        ".font-extrabold": { fontFamily: "Poppins_700Bold" }
+      });
+    }
+  ]
 };

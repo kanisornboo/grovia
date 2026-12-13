@@ -2,14 +2,16 @@ import { ActivityIndicator, View } from "react-native";
 
 import { Redirect } from "expo-router";
 import { useAuth } from "@clerk/expo";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function Index() {
   const { isSignedIn, isLoaded } = useAuth();
+  const { brand } = useThemeColors();
 
   if (!isLoaded) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" />
+      <View className="flex-1 items-center justify-center bg-background">
+        <ActivityIndicator size="large" color={brand} />
       </View>
     );
   }

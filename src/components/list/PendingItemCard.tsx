@@ -1,41 +1,58 @@
 import { GroceryItem, useGroceryStore } from "@/store/grocery-store";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
-import CategoryBadge from "./CategoryBadge";
+import { Check, Trash2 } from "lucide-react-native";
+import Card from "@/components/ui/Card";
+import { CategoryTile } from "./CategoryBadge";
 import PriorityIndicator from "./PriorityIndicator";
 import QuantityControls from "./QuantityControls";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
+/** Cart-style row: pastel tile, name + meta, stepper, trash and a round "done" button. */
 const PendingItemCard = ({ item }: { item: GroceryItem }) => {
-  const { togglePurchased } = useGroceryStore();
+  const { togglePurchased, removeItem } = useGroceryStore();
+  const { mutedForeground, primaryForeground } = useThemeColors();
 
   return (
-    <View className="rounded-2xl border border-border bg-card p-4 shadow-sm ">
-      <View className="flex-row items-center gap-3">
-        {/* Radio Button */}
-        <Pressable
-          className="size-6 items-center justify-center rounded-full border-2 border-primary/30 bg-primary/5 active:bg-primary/20"
-          onPress={() => togglePurchased(item.id)}>
-          <View className="size-3 rounded-sm bg-transparent" />
-        </Pressable>
+    <Card className="flex-row gap-3 p-3">
+      <CategoryTile category={item.category} size="lg" />
 
-        {/* Item Details */}
-        <View className="flex-1 gap-1">
-          <View className="flex-row items-center gap-2">
-            {/* Item Name */}
-            <Text className="flex-1 text-base font-semibold text-card-foreground">{item.name}</Text>
+      <View className="flex-1 gap-2">
+        {/* Name + trash */}
+        <View className="flex-row items-start gap-2">
+          <View className="flex-1">
+            <Text className="text-base font-bold text-card-foreground" numberOfLines={1}>
+              {item.name}
+            </Text>
+            <Text className="mt-0.5 text-xs text-muted-foreground">{item.category}</Text>
+          </View>
 
-            {/* Priority Indicator */}
+          <Pressable
+            hitSlop={8}
+            accessibilityLabel={`Remove ${item.name}`}
+            className="size-7 items-center justify-center rounded-full active:bg-destructive"
+            onPress={() => removeItem(item.id)}>
+            <Trash2 size={16} color={mutedForeground} />
+          </Pressable>
+        </View>
+
+        {/* Stepper + priority + done */}
+        <View className="flex-row items-center gap-2">
+          <QuantityControls item={item} />
+          <View className="flex-1 items-start">
             <PriorityIndicator item={item} />
           </View>
 
-          {/* Category Badge */}
-          <CategoryBadge category={item.category} />
+          <Pressable
+            accessibilityLabel={`Mark ${item.name} as purchased`}
+            className="size-9 items-center justify-center rounded-full bg-primary active:opacity-80"
+            onPress={() => togglePurchased(item.id)}>
+            <Check size={16} color={primaryForeground} strokeWidth={3} />
+          </Pressable>
         </View>
       </View>
-
-      {/* Bottom Row: Quantity Controls & Delete */}
-      <QuantityControls item={item} />
-    </View>
+    </Card>
   );
 };
 

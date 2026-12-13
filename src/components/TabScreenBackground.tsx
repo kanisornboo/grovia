@@ -1,23 +1,34 @@
-import { View } from "react-native";
+import AnimatedGlow from "@/components/ui/AnimatedGlow";
+import { LinearGradient } from "expo-linear-gradient";
+import { StyleSheet } from "react-native";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 interface TabScreenBackgroundProps {
   variant?: "default" | "minimal" | "vibrant";
 }
 
-const TabScreenBackground = ({
-  variant = "default",
-}: TabScreenBackgroundProps) => {
+/**
+ * Soft mint → teal wash with slowly drifting glows.
+ * Each glow has its own speed and direction so the motion never looks synced.
+ */
+const TabScreenBackground = ({ variant = "default" }: TabScreenBackgroundProps) => {
+  const { screenGradient } = useThemeColors();
+
+  const gradient = (
+    <LinearGradient
+      pointerEvents="none"
+      colors={screenGradient}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 0.4, y: 1 }}
+      style={StyleSheet.absoluteFill}
+    />
+  );
+
   if (variant === "minimal") {
     return (
       <>
-        <View
-          pointerEvents="none"
-          className="absolute -left-20 -top-20 h-56 w-56 rounded-full bg-accent/20"
-        />
-        <View
-          pointerEvents="none"
-          className="absolute -right-16 top-32 h-48 w-48 rounded-full bg-secondary/15"
-        />
+        {gradient}
+        <AnimatedGlow className="-left-20 -top-20 h-56 w-56 bg-brand/10" duration={10000} />
       </>
     );
   }
@@ -25,62 +36,49 @@ const TabScreenBackground = ({
   if (variant === "vibrant") {
     return (
       <>
-        {/* Primary accent blob - top left */}
-        <View
-          pointerEvents="none"
-          className="absolute -left-16 -top-16 h-72 w-72 rounded-full bg-accent/40"
+        {gradient}
+        <AnimatedGlow
+          className="-left-24 -top-24 h-80 w-80 bg-brand/15"
+          driftX={36}
+          driftY={24}
+          duration={9000}
         />
-        <View
-          pointerEvents="none"
-          className="absolute -left-24 top-8 h-48 w-48 rounded-full bg-primary/25"
+        <AnimatedGlow
+          className="-right-24 top-10 h-80 w-80 bg-accent/50"
+          driftX={-30}
+          driftY={28}
+          scaleTo={1.18}
+          duration={11000}
+          delay={800}
         />
-
-        {/* Secondary blob - top right */}
-        <View
-          pointerEvents="none"
-          className="absolute -right-20 top-16 h-80 w-80 rounded-full bg-secondary/35"
-        />
-        <View
-          pointerEvents="none"
-          className="absolute right-8 -top-8 h-32 w-32 rounded-full bg-accent/20"
-        />
-
-        {/* Subtle middle accent */}
-        <View
-          pointerEvents="none"
-          className="absolute left-1/3 top-48 h-24 w-24 rounded-full bg-primary/15"
+        <AnimatedGlow
+          className="left-1/3 top-56 h-28 w-28 bg-highlight/40"
+          driftX={40}
+          driftY={-20}
+          scaleTo={1.3}
+          duration={7000}
+          delay={400}
         />
       </>
     );
   }
 
-  // Default variant - balanced and professional
   return (
     <>
-      {/* Primary accent blob - top left cluster */}
-      <View
-        pointerEvents="none"
-        className="absolute -left-20 -top-12 h-64 w-64 rounded-full bg-accent/30"
+      {gradient}
+      <AnimatedGlow
+        className="-left-20 -top-16 h-72 w-72 bg-brand/10"
+        driftX={30}
+        driftY={20}
+        duration={10000}
       />
-      <View
-        pointerEvents="none"
-        className="absolute -left-8 top-16 h-40 w-40 rounded-full bg-primary/15"
-      />
-
-      {/* Secondary blob - top right cluster */}
-      <View
-        pointerEvents="none"
-        className="absolute -right-16 top-20 h-72 w-72 rounded-full bg-secondary/25"
-      />
-      <View
-        pointerEvents="none"
-        className="absolute right-16 -top-4 h-28 w-28 rounded-full bg-accent/15"
-      />
-
-      {/* Subtle floating accent */}
-      <View
-        pointerEvents="none"
-        className="absolute left-1/2 top-64 h-20 w-20 rounded-full bg-secondary/10"
+      <AnimatedGlow
+        className="-right-20 top-24 h-72 w-72 bg-accent/40"
+        driftX={-26}
+        driftY={24}
+        scaleTo={1.15}
+        duration={12000}
+        delay={600}
       />
     </>
   );

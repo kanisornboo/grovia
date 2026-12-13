@@ -1,5 +1,6 @@
 import { LinearGradient as ExpoLinearGradient, LinearGradientProps as ExpoLinearGradientProps } from "expo-linear-gradient";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
 // ============================================================================
 // Types
@@ -58,13 +59,13 @@ interface GradientButtonProps extends Omit<LinearGradientProps, "children"> {
 
 const gradientPresets: Record<GradientPreset, readonly [string, string, ...string[]]> = {
   // Primary brand gradients
-  primary: ["#009B50", "#174B35"],
-  primarySoft: ["#009B50", "#00C464", "#009B50"],
+  primary: ["#0F5154", "#0B3B3E", "#082B2D"],
+  primarySoft: ["#1F9EA6", "#2BBFC9", "#1F9EA6"],
 
   // Mint/Green family
-  mint: ["#DDF8E9", "#CFF9D5"],
-  mintFresh: ["#CFF9D5", "#DDF8E9", "#F4FAF6"],
-  forest: ["#174B35", "#009B50", "#00C464"],
+  mint: ["#D9F1EC", "#C9ECE8"],
+  mintFresh: ["#D9F1EC", "#E9F6F3", "#F4F8F8"],
+  forest: ["#082B2D", "#0F5154", "#1F9EA6"],
 
   // Warm tones
   sunset: ["#FFE0B2", "#FFD9DE", "#D8CCFF"],
