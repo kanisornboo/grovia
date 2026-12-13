@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Text } from "@/components/ui/Text";
 import { brandPalette } from "@/hooks/useThemeColors";
 import { useGroceryStore } from "@/store/grocery-store";
+import { StatusBar } from "expo-status-bar";
 
 /**
  * Shown when someone signs in with an account that isn't on the family list
@@ -27,6 +28,8 @@ const NotFamilyScreen = () => {
 
   return (
     <View className="flex-1">
+      {/* Light status bar text on the dark-teal background */}
+      <StatusBar style="light" />
       <LinearGradient
         colors={brandPalette.gradient}
         start={{ x: 0.2, y: 0 }}
