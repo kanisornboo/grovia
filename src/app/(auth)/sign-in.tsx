@@ -1,9 +1,16 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
+import AnimatedGlow from "@/components/ui/AnimatedGlow";
+import GroceryCartHero from "@/components/auth/GroceryCartHero";
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { brandPalette } from "@/hooks/useThemeColors";
 import useAuthSocialAuth from "@/hooks/useAuthSocialAuth";
+
+const INK = brandPalette.ink;
 
 export default function SignInScreen() {
   const { handleSocialAuth, loadingStrategy } = useAuthSocialAuth();
@@ -15,159 +22,117 @@ export default function SignInScreen() {
   const isLoading = isGoogleClicked || isAppleClicked || isGithubClicked;
 
   return (
-    <View className="flex-1 bg-primary">
-      <SafeAreaView className="flex-1" edges={["top"]}>
-        {/* Header with floating elements */}
-        <View className="h-48 items-center justify-center px-6">
-          {/* Decorative circles - layered with varying opacity for depth */}
-          {/* Large background circles */}
-          <View className="absolute -left-16 -top-16 h-48 w-48 rounded-full bg-white/5" />
-          <View className="absolute -right-20 -top-8 h-56 w-56 rounded-full bg-white/5" />
+    <View className="flex-1">
+      <LinearGradient
+        colors={brandPalette.gradient}
+        start={{ x: 0.2, y: 0 }}
+        end={{ x: 0.8, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
 
-          {/* Medium accent circles */}
-          <View className="absolute -right-6 top-8 h-28 w-28 rounded-full bg-white/10" />
-          <View className="absolute left-8 top-2 h-24 w-24 rounded-full bg-white/8" />
+      {/* Ambient glows — slowly drifting */}
+      <AnimatedGlow
+        className="-right-24 -top-16 h-72 w-72 bg-white/5"
+        driftX={-34}
+        driftY={30}
+        duration={10000}
+      />
+      <AnimatedGlow
+        className="-left-28 top-1/2 h-64 w-64 bg-brand/20"
+        driftX={44}
+        driftY={-26}
+        scaleTo={1.2}
+        duration={12000}
+        delay={500}
+      />
+      <AnimatedGlow
+        className="-bottom-20 right-0 h-56 w-56 bg-highlight/10"
+        driftX={-30}
+        driftY={-20}
+        scaleTo={1.15}
+        duration={9000}
+        delay={1200}
+      />
 
-          {/* Small highlight circles */}
-          <View className="absolute right-20 top-32 h-12 w-12 rounded-full bg-white/15" />
-          <View className="absolute left-24 top-36 h-8 w-8 rounded-full bg-white/12" />
-          <View className="absolute right-1/3 top-6 h-6 w-6 rounded-full bg-white/20" />
-
-          {/* Hero image */}
-          <View className="rounded-full bg-white/10 p-2">
-            <Image
-              source={require("@/assets/images/auth.png")}
-              style={{ width: 180, height: 130 }}
-              contentFit="contain"
-            />
-          </View>
+      <SafeAreaView className="flex-1 px-6" edges={["top", "bottom"]}>
+        {/* Wordmark + headline */}
+        <View className="items-center pt-6">
+          <Text className="text-lg font-bold tracking-[4px]" style={{ color: brandPalette.mint }}>
+            GROVIA
+          </Text>
+          <Text className="mt-5 text-center text-[34px] font-bold leading-[42px] text-white">
+            Plan your list.{"\n"}Shop with ease.
+          </Text>
+          <Text className="mt-3 text-center text-sm leading-5 text-white/70">
+            Add items by category and priority,{"\n"}then tick them off as you shop.
+          </Text>
         </View>
 
-        {/* White card */}
-        <View className="flex-1 rounded-t-[40px] bg-card px-6 pt-8">
-          {/* Heading */}
-          <Text className="text-center text-3xl font-bold uppercase tracking-wide text-card-foreground">
-            Experience Groceries
-          </Text>
+        {/* Hero */}
+        <View className="flex-1 items-center justify-center">
+          <GroceryCartHero />
+        </View>
 
-          <Text className="mt-2 text-center text-base text-muted-foreground">
-            Sign in to continue your shopping journey
-          </Text>
-
-          {/* Features */}
-          <View className="mt-8 gap-4">
-            <View className="flex-row items-center rounded-2xl bg-secondary/50 px-4 py-3">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Ionicons name="list-outline" size={20} color="#22c55e" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-sm font-semibold text-card-foreground">
-                  Smart Shopping Lists
+        {/* Actions */}
+        <View className="gap-3 pb-2">
+          <Pressable
+            accessibilityRole="button"
+            className={`h-14 flex-row items-center justify-center gap-3 rounded-full active:opacity-90 ${isLoading ? "opacity-60" : ""}`}
+            style={{ backgroundColor: brandPalette.surface }}
+            onPress={() => handleSocialAuth("oauth_google")}
+            disabled={isLoading}>
+            {isGoogleClicked ? (
+              <ActivityIndicator size="small" color={INK} />
+            ) : (
+              <>
+                <Image
+                  source={require("@/assets/images/google.png")}
+                  style={{ width: 20, height: 20 }}
+                  contentFit="contain"
+                />
+                <Text className="text-base font-semibold" style={{ color: INK }}>
+                  Continue with Google
                 </Text>
-                <Text className="text-xs text-muted-foreground">
-                  Organize and plan your groceries
-                </Text>
-              </View>
-            </View>
+              </>
+            )}
+          </Pressable>
 
-            <View className="flex-row items-center rounded-2xl bg-secondary/50 px-4 py-3">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Ionicons name="pricetag-outline" size={20} color="#22c55e" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-sm font-semibold text-card-foreground">Best Deals</Text>
-                <Text className="text-xs text-muted-foreground">
-                  Find discounts at nearby stores
-                </Text>
-              </View>
-            </View>
-
-            <View className="flex-row items-center rounded-2xl bg-secondary/50 px-4 py-3">
-              <View className="h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                <Ionicons name="share-social-outline" size={20} color="#22c55e" />
-              </View>
-              <View className="ml-3 flex-1">
-                <Text className="text-sm font-semibold text-card-foreground">
-                  Share with Family
-                </Text>
-                <Text className="text-xs text-muted-foreground">
-                  Collaborate on lists in real-time
-                </Text>
-              </View>
-            </View>
-          </View>
-
-          {/* Spacer */}
-          <View className="flex-1" />
-
-          {/* Social login section */}
-          <View className="items-center">
-            <Text className="mb-4 text-sm text-muted-foreground">Sign in using</Text>
-
-            <View className="flex-row items-center gap-5">
-              {/* Google */}
-              <Pressable
-                className={`h-14 w-14 items-center justify-center rounded-full border border-border bg-card active:bg-secondary ${isLoading ? "opacity-50" : ""}`}
-                onPress={() => handleSocialAuth("oauth_google")}
-                disabled={isLoading}>
-                {isGoogleClicked ? (
-                  <ActivityIndicator size="small" color="#666" />
-                ) : (
-                  <Image
-                    source={require("@/assets/images/google.png")}
-                    style={{ width: 24, height: 24 }}
-                    contentFit="contain"
-                  />
-                )}
-              </Pressable>
-
-              {/* Apple */}
-              <Pressable
-                className={`h-14 w-14 items-center justify-center rounded-full bg-foreground active:opacity-90 ${isLoading ? "opacity-50" : ""}`}
-                onPress={() => handleSocialAuth("oauth_apple")}
-                disabled={isLoading}>
-                {isAppleClicked ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Ionicons name="logo-apple" size={26} color="white" />
-                )}
-              </Pressable>
-
-              {/* GitHub */}
-              <Pressable
-                className={`h-14 w-14 items-center justify-center rounded-full border border-border bg-card active:bg-secondary ${isLoading ? "opacity-50" : ""}`}
-                onPress={() => handleSocialAuth("oauth_github")}
-                disabled={isLoading}>
-                {isGithubClicked ? (
-                  <ActivityIndicator size="small" color="#666" />
-                ) : (
-                  <Image
-                    source={require("@/assets/images/github.png")}
-                    style={{ width: 24, height: 24 }}
-                    contentFit="contain"
-                  />
-                )}
-              </Pressable>
-            </View>
-            {/* Create a Free account or Sign in with social login button. this is CTA button */}
+          <View className="flex-row gap-3">
             <Pressable
-              className={`h-14 w-full items-center justify-center rounded-full bg-primary active:opacity-90 mt-12 ${isLoading ? "opacity-50" : ""}`}
-
-              onPress={() => {
-                // Handle create a free account action
-              }}
+              accessibilityRole="button"
+              className={`h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-black active:opacity-90 ${isLoading ? "opacity-60" : ""}`}
+              onPress={() => handleSocialAuth("oauth_apple")}
               disabled={isLoading}>
-              <Text className="text-center text-secondary font-medium">
-                {isLoading ? "Creating Account..." : "Create a Free Account"}
-              </Text>
+              {isAppleClicked ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <Ionicons name="logo-apple" size={20} color="white" />
+                  <Text className="text-base font-semibold text-white">Apple</Text>
+                </>
+              )}
+            </Pressable>
+
+            <Pressable
+              accessibilityRole="button"
+              className={`h-14 flex-1 flex-row items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 active:bg-white/20 ${isLoading ? "opacity-60" : ""}`}
+              onPress={() => handleSocialAuth("oauth_github")}
+              disabled={isLoading}>
+              {isGithubClicked ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <>
+                  <Ionicons name="logo-github" size={20} color="white" />
+                  <Text className="text-base font-semibold text-white">GitHub</Text>
+                </>
+              )}
             </Pressable>
           </View>
 
-          {/* Terms */}
-          <Text className="mb-6 mt-6 text-center text-xs leading-5 text-muted-foreground">
+          <Text className="mt-2 text-center text-xs leading-5 text-white/55">
             By continuing, you agree to our{" "}
-            <Text className="font-medium text-primary">Terms of Service</Text> and{" "}
-            <Text className="font-medium text-primary">Privacy Policy</Text>
+            <Text className="font-semibold text-white/80">Terms of Service</Text> and{" "}
+            <Text className="font-semibold text-white/80">Privacy Policy</Text>
           </Text>
         </View>
       </SafeAreaView>

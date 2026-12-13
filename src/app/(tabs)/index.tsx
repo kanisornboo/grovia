@@ -1,22 +1,30 @@
-import { FlatList, RefreshControl, Text, View } from "react-native";
-import { useClerk, useUser } from "@clerk/expo";
+import { FlatList, RefreshControl, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
+import CategoryFilter, { CategoryFilterValue } from "@/components/list/CategoryFilter";
 import CompletedItemCard from "@/components/list/CompletedItemCard";
 import ListHeroCard from "@/components/list/ListHeroCard";
 import PendingItemCard from "@/components/list/PendingItemCard";
+import SectionHeader from "@/components/ui/SectionHeader";
 import TabScreenBackground from "../../components/TabScreenBackground";
 import { useGroceryStore } from "@/store/grocery-store";
 import { useCallback, useState } from "react";
+import { useColorScheme } from "nativewind";
 
 export default function ListScreen() {
   const { items, loadItems } = useGroceryStore();
+  const { colorScheme } = useColorScheme();
+  const isDark = colorScheme === "dark";
 
-  // Filter out any undefined items and get pending items
-  const pendingItems = (items ?? []).filter((item) => item && !item.purchased);
-
-  const { user } = useUser();
-  const { signOut } = useClerk();
+  const [category, setCategory] = useState<CategoryFilterValue>("All");
   const [refreshing, setRefreshing] = useState(false);
+
+  // Filter out any undefined items and get pending items in the selected category
+  const pendingItems = (items ?? []).filter(
+    (item) => item && !item.purchased && (category === "All" || item.category === category)
+  );
+
+  const primaryColor = isDark ? "hsl(184, 65%, 55%)" : "hsl(184, 64%, 42%)";
 
   const handleRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -39,8 +47,8 @@ export default function ListScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={handleRefresh}
-            tintColor="#009966"
-            colors={["#009966"]}
+            tintColor={primaryColor}
+            colors={[primaryColor]}
           />
         }
         contentContainerStyle={{
@@ -49,17 +57,22 @@ export default function ListScreen() {
           paddingBottom: 40
         }}
         ListHeaderComponent={
-          <View style={{ gap: 14 }}>
+          <View style={{ gap: 16, marginBottom: 2 }}>
             <ListHeroCard />
-            <View className="flex-row items-center justify-between px-1">
-              <Text className="text-sm font-semibold uppercase tracking-[1px] text-muted-foreground">
-                Shopping List
-              </Text>
-            </View>
+            <SectionHeader title="Categories" />
+            <CategoryFilter value={category} onChange={setCategory} />
+            <SectionHeader
+              title="Shopping List"
+              trailing={`${pendingItems.length} ${pendingItems.length === 1 ? "item" : "items"}`}
+            />
           </View>
         }
         ListEmptyComponent={
-          <Text className="text-center text-muted-foreground py-8">No pending items.</Text>
+          <View className="items-center rounded-3xl border border-dashed border-border py-10">
+            <Text className="text-sm text-muted-foreground">
+              {category === "All" ? "No pending items." : `No pending ${category.toLowerCase()} items.`}
+            </Text>
+          </View>
         }
         ListFooterComponent={<CompletedItemCard />}
       />

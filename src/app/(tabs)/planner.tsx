@@ -1,14 +1,19 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
+import Card from "@/components/ui/Card";
 import { FontAwesome6 } from "@expo/vector-icons";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import PlannerFormCard from "@/components/planner/PlannerFormCard";
 import PlannerHeroImage from "@/components/planner/PlannerHeroImage";
+import SectionHeader from "@/components/ui/SectionHeader";
 import TabScreenBackground from "@/components/TabScreenBackground";
 import { useGroceryStore } from "@/store/grocery-store";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 const PlannerScreen = () => {
   const { items } = useGroceryStore();
+  const { primaryForeground } = useThemeColors();
 
   // Filter out any undefined items
   const validItems = (items ?? []).filter(Boolean);
@@ -17,79 +22,55 @@ const PlannerScreen = () => {
   const highPriorityItems = validItems.filter(
     (item) => !item.purchased && item.priority === "high"
   ).length;
-  const lowPriorityQuantity = validItems
-    .filter((item) => !item.purchased && item.priority === "low")
+  const totalQuantity = validItems
+    .filter((item) => !item.purchased)
     .reduce((sum, item) => sum + item.quantity, 0);
+
+  const stats = [
+    { label: "Pending", value: pendingItems, bg: "bg-sky", text: "text-sky-foreground" },
+    { label: "Urgent", value: highPriorityItems, bg: "bg-pink", text: "text-pink-foreground" },
+    { label: "Units", value: totalQuantity, bg: "bg-lavender", text: "text-lavender-foreground" }
+  ];
 
   return (
     <KeyboardAwareScrollView
       bottomOffset={80}
-      contentContainerStyle={{ padding: 20, gap: 14 }}
-      className="flex-1 py-4 bg-background"
+      contentContainerStyle={{ padding: 20, gap: 16 }}
+      className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled">
       <TabScreenBackground variant="vibrant" />
 
-      <View className="gap-4 rounded-xl border border-border bg-card/70 p-5">
+      <Card className="gap-5 p-5">
         <View className="flex-row items-start justify-between">
           <View className="flex-1 pr-4">
-            <Text className="font-bold text-xs uppercase tracking-[1.2px] text-muted-foreground">
-              Grocery Planner
+            <Text className="text-xs font-medium text-muted-foreground">Grocery Planner</Text>
+            <Text className="mt-1 text-2xl font-bold text-foreground">
+              {highPriorityItems} High Priority {highPriorityItems === 1 ? "Item" : "Items"}
             </Text>
-            <Text className="mt-1 text-3xl font-bold leading-9 text-foreground">
-              High Priority Items: {highPriorityItems}
-            </Text>
-            <Text className="mt-2 text-sm leading-5 text-muted-foreground">
+            <Text className="mt-1 text-sm text-muted-foreground">
               Organize your next grocery shopping trip efficiently.
             </Text>
           </View>
 
-          <View className="p-2 bg-primary rounded-full">
-            <FontAwesome6 name="wand-magic-sparkles" size={18} color="#ffffff" />
+          <View className="size-11 items-center justify-center rounded-full bg-primary">
+            <FontAwesome6 name="wand-magic-sparkles" size={16} color={primaryForeground} />
           </View>
         </View>
 
-        <View className="flex-row gap-2">
-          {/* Pending Items Section */}
-          <View className="flex-1 rounded-xl border border-border bg-background/80 p-3">
-            <Text className="font-medium text-xs uppercase tracking-[1.2px] text-muted-foreground">
-              Pending
-            </Text>
-            <Text className="mt-1 text-xs font-bold leading-9 text-foreground">{pendingItems}</Text>
-          </View>
-
-          {/* High Priority Items Section */}
-          <View className="flex-1 rounded-2xl border border-border bg-background/80 p-3">
-            <Text className="font-medium text-xs uppercase tracking-[1.2px] text-muted-foreground">
-              High Priority
-            </Text>
-            <Text className="mt-1 text-xs font-bold leading-9 text-foreground">
-              {highPriorityItems}
-            </Text>
-          </View>
-
-          {/* Low Priority Items Section */}
-          <View className="flex-1 rounded-xl border border-border bg-background/80 p-3">
-            <Text className="font-medium text-xs uppercase tracking-[1.2px] text-muted-foreground">
-              Units
-            </Text>
-            <Text className="mt-1 text-xs font-bold leading-9 text-foreground">
-              {lowPriorityQuantity}
-            </Text>
-          </View>
+        <View className="flex-row gap-3">
+          {stats.map((stat) => (
+            <View key={stat.label} className={`flex-1 rounded-2xl p-3.5 ${stat.bg}`}>
+              <Text className={`text-xs font-semibold ${stat.text} opacity-80`}>{stat.label}</Text>
+              <Text className={`mt-1 text-2xl font-bold ${stat.text}`}>{stat.value}</Text>
+            </View>
+          ))}
         </View>
-      </View>
+      </Card>
 
       <PlannerHeroImage />
 
-      <View className="px-1">
-        <Text className="text-sm leading-5 text-muted-foreground uppercase">
-          Build your grocery list efficiently.
-        </Text>
-        <Text className="text-sm leading-5 text-foreground">
-          Add items to your grocery list based on priority and units.
-        </Text>
-      </View>
+      <SectionHeader title="Add New Item" trailing="Quick add" />
 
       <PlannerFormCard />
     </KeyboardAwareScrollView>

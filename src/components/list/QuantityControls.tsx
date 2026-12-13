@@ -1,39 +1,33 @@
 import { GroceryItem, useGroceryStore } from "@/store/grocery-store";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text } from "@/components/ui/Text";
 
-import { Minus, Plus, Trash2 } from "lucide-react-native";
+import { Minus, Plus } from "lucide-react-native";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
+/** Outlined pill stepper: − qty + */
 const QuantityControls = ({ item }: { item: GroceryItem }) => {
-  const { removeItem, updateQuantity } = useGroceryStore();
+  const { updateQuantity } = useGroceryStore();
+  const { foreground } = useThemeColors();
 
   return (
-    <View className="mt-3 flex-row items-center justify-between border-t border-border/50 pt-3">
-      {/* Quantity Controls */}
-      <View className="flex-row items-center gap-1">
-        {/* Decrease Quantity Button */}
-        <Pressable
-          className="size-10 items-center justify-center rounded-full bg-secondary/50 active:bg-secondary"
-          onPress={() => updateQuantity(item.id, Math.max(item.quantity - 1, 1))}>
-          <Minus size={18} color="#6b7280" />
-        </Pressable>
-
-        <View className="min-w-[40px] items-center">
-          <Text className="text-base font-semibold text-card-foreground">{item.quantity}</Text>
-        </View>
-
-        {/* Increase Quantity Button */}
-        <Pressable
-          className="size-10 items-center justify-center rounded-full bg-secondary/50 active:bg-secondary"
-          onPress={() => updateQuantity(item.id, Math.min(item.quantity + 1, 99))}>
-          <Plus size={18} color="#6b7280" />
-        </Pressable>
-      </View>
-
-      {/* Delete Button */}
+    <View className="h-9 flex-row items-center self-start rounded-full border border-border bg-card px-1">
       <Pressable
-        className="size-10 items-center justify-center rounded-full bg-red-500/10 active:bg-red-500/20"
-        onPress={() => removeItem(item.id)}>
-        <Trash2 size={16} color="#ef4444" />
+        hitSlop={6}
+        className="size-7 items-center justify-center rounded-full active:bg-secondary"
+        onPress={() => updateQuantity(item.id, Math.max(item.quantity - 1, 1))}>
+        <Minus size={14} color={foreground} />
+      </Pressable>
+
+      <Text className="min-w-[32px] text-center text-sm font-bold text-card-foreground">
+        {item.quantity}
+      </Text>
+
+      <Pressable
+        hitSlop={6}
+        className="size-7 items-center justify-center rounded-full active:bg-secondary"
+        onPress={() => updateQuantity(item.id, Math.min(item.quantity + 1, 99))}>
+        <Plus size={14} color={foreground} />
       </Pressable>
     </View>
   );

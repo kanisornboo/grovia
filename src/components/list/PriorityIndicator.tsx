@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/ui/Text";
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -86,9 +87,9 @@ export const PulsingDot = ({ priority }: { priority: "low" | "medium" | "high" }
 const PriorityIndicator = ({ item }: { item: GroceryItem }) => {
   return (
     <View
-      className={`flex-row items-center gap-1.5 px-2.5 py-1 rounded-full ${priorityConfig[item.priority].bg}`}>
+      className={`flex-row items-center gap-1.5 px-2 py-1 rounded-full ${priorityConfig[item.priority].bg}`}>
       <PulsingDot priority={item.priority} />
-      <Text className={`text-xs font-bold uppercase ${priorityConfig[item.priority].text}`}>
+      <Text className={`text-[10px] font-bold uppercase tracking-wide ${priorityConfig[item.priority].text}`}>
         {item.priority}
       </Text>
     </View>

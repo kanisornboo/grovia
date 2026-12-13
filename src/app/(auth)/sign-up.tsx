@@ -3,15 +3,17 @@ import { Link, useRouter } from "expo-router";
 import {
   ActivityIndicator,
   Pressable,
-  Text,
   TextInput,
   View
 } from "react-native";
+import { Text } from "@/components/ui/Text";
 import { useAuth, useSignUp } from "@clerk/expo";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function SignUpScreen() {
   const { signUp } = useSignUp();
   const { isLoaded } = useAuth();
+  const { mutedForeground, primaryForeground } = useThemeColors();
   const router = useRouter();
 
   const [emailAddress, setEmailAddress] = useState("");
@@ -88,37 +90,37 @@ export default function SignUpScreen() {
 
   if (pendingVerification) {
     return (
-      <View className="flex-1 bg-white p-6 justify-center">
-        <Text className="text-3xl font-bold text-gray-900 mb-2">
+      <View className="flex-1 justify-center bg-background p-6">
+        <Text className="text-3xl font-bold text-foreground mb-2">
           Verify your email
         </Text>
-        <Text className="text-gray-600 mb-6">
+        <Text className="mb-6 text-muted-foreground">
           A verification code has been sent to {emailAddress}
         </Text>
 
         {error ? (
-          <Text className="text-red-500 mb-4">{error}</Text>
+          <Text className="mb-4 rounded-2xl bg-destructive px-4 py-3 text-sm text-destructive-foreground">{error}</Text>
         ) : null}
 
         <TextInput
-          className="border border-gray-300 rounded-lg px-4 py-3 text-base bg-gray-50 mb-4"
+          className="font-normal h-14 rounded-full border border-border bg-card px-5 text-base text-foreground mb-4"
           value={code}
           placeholder="Enter verification code"
-          placeholderTextColor="#9CA3AF"
+          placeholderTextColor={mutedForeground}
           onChangeText={setCode}
           keyboardType="numeric"
           autoFocus
         />
 
         <Pressable
-          className={`bg-blue-600 py-3 rounded-lg items-center ${isLoading ? "opacity-50" : ""}`}
+          className={`h-14 items-center justify-center rounded-full bg-primary ${isLoading ? "opacity-50" : ""}`}
           onPress={onVerifyPress}
           disabled={isLoading || !code}
         >
           {isLoading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={primaryForeground} />
           ) : (
-            <Text className="text-white font-semibold text-base">Verify</Text>
+            <Text className="text-base font-semibold text-primary-foreground">Verify</Text>
           )}
         </Pressable>
       </View>
@@ -126,61 +128,61 @@ export default function SignUpScreen() {
   }
 
   return (
-    <View className="flex-1 bg-white p-6 justify-center">
-      <Text className="text-3xl font-bold text-gray-900 mb-8">
+    <View className="flex-1 justify-center bg-background p-6">
+      <Text className="text-3xl font-bold text-foreground mb-8">
         Create account
       </Text>
 
       {error ? (
-        <Text className="text-red-500 mb-4">{error}</Text>
+        <Text className="mb-4 rounded-2xl bg-destructive px-4 py-3 text-sm text-destructive-foreground">{error}</Text>
       ) : null}
 
-      <Text className="text-sm font-medium text-gray-700 mb-1">
+      <Text className="mb-1.5 ml-2 text-sm font-medium text-foreground">
         Email address
       </Text>
       <TextInput
-        className="border border-gray-300 rounded-lg px-4 py-3 text-base bg-gray-50 mb-4"
+        className="font-normal h-14 rounded-full border border-border bg-card px-5 text-base text-foreground mb-4"
         autoCapitalize="none"
         value={emailAddress}
         placeholder="Enter email"
-        placeholderTextColor="#9CA3AF"
+        placeholderTextColor={mutedForeground}
         onChangeText={setEmailAddress}
         keyboardType="email-address"
         autoComplete="email"
       />
 
-      <Text className="text-sm font-medium text-gray-700 mb-1">
+      <Text className="mb-1.5 ml-2 text-sm font-medium text-foreground">
         Password
       </Text>
       <TextInput
-        className="border border-gray-300 rounded-lg px-4 py-3 text-base bg-gray-50 mb-6"
+        className="font-normal h-14 rounded-full border border-border bg-card px-5 text-base text-foreground mb-6"
         value={password}
         placeholder="Enter password"
-        placeholderTextColor="#9CA3AF"
+        placeholderTextColor={mutedForeground}
         secureTextEntry
         onChangeText={setPassword}
         autoComplete="new-password"
       />
 
       <Pressable
-        className={`bg-blue-600 py-3 rounded-lg items-center ${
+        className={`h-14 items-center justify-center rounded-full bg-primary ${
           (!emailAddress || !password || isLoading) ? "opacity-50" : ""
         }`}
         onPress={onSignUpPress}
         disabled={!emailAddress || !password || isLoading}
       >
         {isLoading ? (
-          <ActivityIndicator color="#fff" />
+          <ActivityIndicator color={primaryForeground} />
         ) : (
-          <Text className="text-white font-semibold text-base">Continue</Text>
+          <Text className="text-base font-semibold text-primary-foreground">Continue</Text>
         )}
       </Pressable>
 
       <View className="flex-row items-center justify-center mt-6">
-        <Text className="text-gray-600">Already have an account? </Text>
+        <Text className="text-muted-foreground">Already have an account? </Text>
         <Link href="/(auth)/sign-in" asChild>
           <Pressable>
-            <Text className="text-blue-600 font-semibold">Sign in</Text>
+            <Text className="text-brand font-semibold">Sign in</Text>
           </Pressable>
         </Link>
       </View>

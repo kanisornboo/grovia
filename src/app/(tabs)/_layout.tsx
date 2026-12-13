@@ -3,15 +3,15 @@ import { ActivityIndicator, View } from "react-native";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Redirect } from "expo-router";
 import { useAuth } from "@clerk/expo";
-import { useColorScheme } from "nativewind";
 import { useEffect } from "react";
 import { useGroceryStore } from "../../store/grocery-store";
+import { useThemeColors } from "@/hooks/useThemeColors";
 
 export default function TabsLayout() {
   const { isSignedIn, isLoaded } = useAuth();
-  const { colorScheme } = useColorScheme();
-  const isDarkMode = colorScheme === "dark";
-  const tabTintColor = isDarkMode ? "#ffffff" : "#000000";
+  const { brand, primary } = useThemeColors();
+  // Active tab uses the deep-teal primary (pale mint in dark mode)
+  const tabTintColor = primary;
 
   const { loadItems } = useGroceryStore();
 
@@ -23,8 +23,8 @@ export default function TabsLayout() {
 
   if (!isLoaded) {
     return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator size="large" />
+      <View className="flex-1 items-center justify-center bg-background">
+        <ActivityIndicator size="large" color={brand} />
       </View>
     );
   }
@@ -34,7 +34,12 @@ export default function TabsLayout() {
   }
 
   return (
-    <NativeTabs tintColor={tabTintColor}>
+    <NativeTabs
+      tintColor={tabTintColor}
+      labelStyle={{
+        default: { fontFamily: "Poppins_500Medium" },
+        selected: { fontFamily: "Poppins_600SemiBold" }
+      }}>
       <NativeTabs.Trigger name="index">
         <NativeTabs.Trigger.Label>List</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
