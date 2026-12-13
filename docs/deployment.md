@@ -1,5 +1,7 @@
 # Deploying Grovia for the family
 
+> **Don't deploy yet.** The family check isn't in the app at the moment, so a deployed API would let anyone read and change the list. This guide is here for when it's back. Until then, run Grovia on your own computer only.
+
 This guide gets Grovia off a developer's laptop and onto family phones. In development the app talks to the dev server automatically. A real install needs:
 
 1. the **API deployed** somewhere the phones can reach (we use EAS Hosting)
@@ -25,17 +27,15 @@ eas init            # creates the project on expo.dev and adds its projectId to 
 
 ## 2. Store the server secrets in EAS
 
-The API routes need three server-only variables. Create them for the `production` environment, as **secret**, on expo.dev (Project → Environment variables) or with `eas env:create`:
+The API routes need one server-only variable. Create it for the `production` environment, as **secret**, on expo.dev (Project → Environment variables) or with `eas env:create`:
 
 | Name | Value |
 | --- | --- |
 | `DATABASE_URL` | Neon connection string (the **new** one) |
-| `CLERK_SECRET_KEY` | Clerk dashboard → API keys |
-| `FAMILY_EMAILS` | e.g. `mum@example.com,dad@example.com,kid@example.com` |
 
 `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` is not secret. It's bundled into the app at build time, so add it as a plain variable too.
 
-> Anyone whose **verified** sign-in email isn't in `FAMILY_EMAILS` sees a "This account isn't on the family list" screen and the API refuses their requests. For extra safety you can also turn on Clerk's allowlist (Clerk dashboard → Restrictions) with the same emails, so other people can't even create an account.
+When the family check comes back, it will need more server secrets here (such as the Clerk secret key and the list of family emails). This guide will be updated then.
 
 ## 3. Deploy the API
 
@@ -44,7 +44,7 @@ npx expo export --platform web
 eas deploy --prod --environment production
 ```
 
-`--environment production` is required: without it the API routes won't receive the secrets from step 2. Environment variables are baked into each deployment, so **re-run both commands after changing any of them** (for example, when adding a family member to `FAMILY_EMAILS`).
+`--environment production` is required: without it the API routes won't receive the secrets from step 2. Environment variables are baked into each deployment, so **re-run both commands after changing any of them**.
 
 Note the URL it prints, for example `https://grovia.expo.app`.
 
@@ -62,13 +62,13 @@ Use your real URL from step 3. In development this is ignored; the app keeps usi
 
 ## 5. Update the database schema
 
-Whenever the schema changes (this release added `added_by` and `purchased_by`), push it to the database once:
+Whenever the schema changes, push it to the database once:
 
 ```bash
 npm run database:push
 ```
 
-The new columns are nullable, so existing items keep working. They just show no "added by" name.
+If your database still has the `added_by` and `purchased_by` columns from an earlier version, the app simply ignores them, and `database:push` will offer to drop them. Saying no is fine if you'd rather keep them for when "added by / bought by" comes back.
 
 ## 6. Build and share with the family
 
@@ -84,7 +84,8 @@ eas build --profile preview --platform ios       # and/or --platform android
 ## Checklist
 
 - [ ] Neon password reset; new `DATABASE_URL` in `.env` and EAS
-- [ ] `CLERK_SECRET_KEY`, `FAMILY_EMAILS` and `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` set in EAS (`production`)
+- [ ] The family check is back in the app (see the note at the top)
+- [ ] `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` set in EAS (`production`)
 - [ ] `npm run database:push` run
 - [ ] API deployed with `--environment production`
 - [ ] `origin` set in `app.json`
